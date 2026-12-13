@@ -43,15 +43,55 @@ const EXPANDED_OPTIONS: Record<string, string> = {
   "elk.layered.spacing.nodeNodeBetweenLayers": "48",
 };
 
+/** A point on the canvas, in the same frame React Flow uses for absolute positions. */
+export type Point = { x: number; y: number };
+
+/** How ELK drew one line: its corner points from start to end, and where its label goes. Canvas coordinates. */
+export type EdgeRoute = {
+  points: Point[];
+  label?: NodeBox;
+};
+
+export type MapLayout = {
+  boxes: Map<string, NodeBox>;
+  edges: Map<string, EdgeRoute>;
+};
+
+/** Room ELK keeps for a line label. MapEdge truncates text wider than this. */
+export const EDGE_LABEL_MAX_WIDTH = 176;
+const EDGE_LABEL_HEIGHT = 20;
+const EDGE_LABEL_CHAR_WIDTH = 6.2;
+const EDGE_LABEL_PADDING = 14;
+
+function labelWidth(text: string): number {
+  return Math.min(EDGE_LABEL_MAX_WIDTH, Math.ceil(text.length * EDGE_LABEL_CHAR_WIDTH) + EDGE_LABEL_PADDING);
+}
+
 /** Lay out the visible graph with nested boxes. Expanded boxes grow to fit their children. */
 export async function layoutGraph(
   graph: VisibleGraph,
   direction: LayoutDirection = "RIGHT",
 ): Promise<Map<string, NodeBox>> {
+  return (await runLayout(graph, direction, false)).boxes;
+}
+
+/**
+ * Like layoutGraph, but also returns ELK's route for every line, so lines go around boxes
+ * instead of through them. Labels get room in the layout, so they don't cover boxes.
+ */
+export async function layoutMap(graph: VisibleGraph, direction: LayoutDirection = "RIGHT"): Promise<MapLayout> {
+  return runLayout(graph, direction, true);
+}
+
+async function runLayout(graph: VisibleGraph, direction: LayoutDirection, withRoutes: boolean): Promise<MapLayout> {
   const elkNodes = new Map<string, ElkNode>();
   const root: ElkNode = {
     id: "__root__",
-    layoutOptions: { ...ROOT_OPTIONS, "elk.direction": direction },
+    layoutOptions: {
+      ...ROOT_OPTIONS,
+      "elk.direction": direction,
+      ...(withRoutes ? { "elk.json.edgeCoords": "ROOT", "elk.edgeLabels.inline": "false" } : {}),
+    },
     children: [],
   };
 
@@ -70,12 +110,25 @@ export async function layoutGraph(
     id: edge.id,
     sources: [edge.source],
     targets: [edge.target],
+    ...(withRoutes && edge.label !== undefined && edge.label.length > 0
+      ? {
+          labels: [
+            {
+              text: edge.label,
+              width: labelWidth(edge.label),
+              height: EDGE_LABEL_HEIGHT,
+              layoutOptions: { "elk.edgeLabels.placement": "CENTER" },
+            },
+          ],
+        }
+      : {}),
   }));
   root.edges = edges;
 
   const result = await elk.layout(root);
 
   const boxes = new Map<string, NodeBox>();
+  const routes = new Map<string, EdgeRoute>();
   const collect = (node: ElkNode) => {
     for (const child of node.children ?? []) {
       boxes.set(child.id, {
@@ -86,7 +139,23 @@ export async function layoutGraph(
       });
       collect(child);
     }
+    if (!withRoutes) return;
+    for (const edge of node.edges ?? []) {
+      const points = (edge.sections ?? []).flatMap((section) => [
+        section.startPoint,
+        ...(section.bendPoints ?? []),
+        section.endPoint,
+      ]);
+      if (points.length < 2) continue;
+      const label = edge.labels?.[0];
+      routes.set(edge.id, {
+        points: points.map(({ x, y }) => ({ x, y })),
+        ...(label === undefined
+          ? {}
+          : { label: { x: label.x ?? 0, y: label.y ?? 0, width: label.width ?? 0, height: label.height ?? 0 } }),
+      });
+    }
   };
   collect(result);
-  return boxes;
+  return { boxes, edges: routes };
 }

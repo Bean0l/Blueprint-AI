@@ -12,16 +12,18 @@ import {
 import "@xyflow/react/dist/style.css";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { getNodeColors } from "@/lib/colors";
-import { layoutGraph, type LayoutDirection } from "@/lib/layout";
+import { layoutMap, type LayoutDirection } from "@/lib/layout";
 import type { Level } from "@/lib/map-schema";
 import { getVisibleGraph } from "@/lib/visible-graph";
 import { getDomainColor, useMapStore } from "@/store/map-store";
+import { MapEdge } from "./MapEdge";
 import { MapControls } from "./MapControls";
 import { MapNode, type MapNodeType } from "./MapNode";
 import { SidePanel } from "./SidePanel";
 import { useAutoFit } from "./use-auto-fit";
 
 const nodeTypes = { map: MapNode };
+const edgeTypes = { default: MapEdge };
 
 const DEPTH: Record<Level, number> = { domain: 0, service: 1, tool: 2 };
 
@@ -59,8 +61,8 @@ function MapFlow() {
   // Re-run the layout whenever the visible set changes. Ignore results that arrive after a newer change.
   useEffect(() => {
     let cancelled = false;
-    layoutGraph(visible, direction)
-      .then((boxes) => {
+    layoutMap(visible, direction)
+      .then(({ boxes, edges: routes }) => {
         if (cancelled) return;
         const depthOf = new Map<string, number>();
 
@@ -103,6 +105,7 @@ function MapFlow() {
               source: e.source,
               target: e.target,
               ...(e.label === undefined ? {} : { label: e.label }),
+              data: { route: routes.get(e.id) },
               // Above the deepest box it touches, so lines inside an expanded box stay visible.
               zIndex: Math.max(sourceDepth, targetDepth) + 1,
               focusable: false,
@@ -146,6 +149,7 @@ function MapFlow() {
       nodes={shownNodes}
       edges={flowEdges}
       nodeTypes={nodeTypes}
+      edgeTypes={edgeTypes}
       onNodesChange={onNodesChange}
       onEdgesChange={onEdgesChange}
       onNodeClick={onNodeClick}
