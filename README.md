@@ -22,3 +22,5 @@ Then open http://localhost:3000.
 | `npm run dev` | Start the dev server |
 | `npm run build` | Build for production |
 | `npm run lint` | Check the code with ESLint |
+| `npm test` | Run the tests |
+| `npm run check-examples` | Check every map in `public/examples/` against the map schema |

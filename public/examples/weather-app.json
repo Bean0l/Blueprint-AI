@@ -1,0 +1,306 @@
+{
+  "version": "1.0",
+  "project": {
+    "name": "WeatherNow",
+    "summary": "A web app where people search for any city to see the current weather and a 5-day forecast, and save their favorite cities."
+  },
+  "nodes": [
+    {
+      "id": "frontend",
+      "label": "Frontend",
+      "level": "domain",
+      "parentId": null,
+      "color": "blue",
+      "summary": "Everything the user sees and clicks in the browser.",
+      "explanation": "The frontend is the part of the app that runs in the user's browser. It shows the search box, the weather and the favorites list, and it asks the backend for data when the user does something.",
+      "sourceQuote": "The frontend is built with React",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "backend",
+      "label": "Backend",
+      "level": "domain",
+      "parentId": null,
+      "color": "green",
+      "summary": "The server that fetches weather data and handles saved cities.",
+      "explanation": "The backend is a program running on a server, not in the browser. It talks to the weather provider and the database for the frontend, so secret keys and heavy work stay off the user's device.",
+      "sourceQuote": "A Node.js API gets weather data from OpenWeatherMap",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "database",
+      "label": "Database",
+      "level": "domain",
+      "parentId": null,
+      "color": "orange",
+      "summary": "Where user accounts and favorite cities are stored.",
+      "explanation": "A database keeps information safe after the user closes the app. This project stores two things in it: user accounts and each user's favorite cities.",
+      "sourceQuote": "Favorites and user accounts are stored in PostgreSQL",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "auth",
+      "label": "Accounts and Sign-in",
+      "level": "domain",
+      "parentId": null,
+      "color": "purple",
+      "summary": "Lets people create an account and sign in with email.",
+      "explanation": "Authentication (auth) is how the app knows who a user is. Users need an account so the app can remember which favorite cities belong to whom.",
+      "sourceQuote": "Users can sign up with email",
+      "createdBy": "architecture"
+    },
+
+    {
+      "id": "city-search",
+      "label": "City Search",
+      "level": "service",
+      "parentId": "frontend",
+      "summary": "A search box where the user types a city name.",
+      "explanation": "This is the first thing users see. They type a city name, and the app sends it to the backend to look up the weather for that place.",
+      "sourceQuote": "people search for any city",
+      "createdBy": "features"
+    },
+    {
+      "id": "weather-view",
+      "label": "Weather and Forecast",
+      "level": "service",
+      "parentId": "frontend",
+      "summary": "Shows the current weather and the next 5 days.",
+      "explanation": "After a search, this screen shows the temperature and conditions right now, plus a forecast for the next five days. It is the main reason people use the app.",
+      "sourceQuote": "see the current weather and a 5-day forecast",
+      "createdBy": "features"
+    },
+    {
+      "id": "favorites-list",
+      "label": "Favorites List",
+      "level": "service",
+      "parentId": "frontend",
+      "summary": "The user's saved cities, one tap away.",
+      "explanation": "Signed-in users can save cities they check often. This list shows those cities so the user can see their weather without searching again.",
+      "sourceQuote": "save their favorite cities",
+      "createdBy": "features"
+    },
+    {
+      "id": "weather-api",
+      "label": "Weather API",
+      "level": "service",
+      "parentId": "backend",
+      "summary": "Gets weather data for a city from OpenWeatherMap.",
+      "explanation": "An API is a set of addresses other programs can call to get data. This one receives a city from the frontend, asks OpenWeatherMap for its weather, and sends back a clean answer.",
+      "sourceQuote": "A Node.js API gets weather data from OpenWeatherMap",
+      "createdBy": "features"
+    },
+    {
+      "id": "weather-cache",
+      "label": "Weather Cache",
+      "level": "service",
+      "parentId": "backend",
+      "summary": "Remembers recent answers for 10 minutes.",
+      "explanation": "A cache is short-term memory for data. If someone searches the same city again within 10 minutes, the backend reuses the saved answer instead of calling OpenWeatherMap, which keeps the app under the free API limit.",
+      "sourceQuote": "caches results for 10 minutes so we stay under the free API limit",
+      "createdBy": "features"
+    },
+    {
+      "id": "favorites-api",
+      "label": "Favorites API",
+      "level": "service",
+      "parentId": "backend",
+      "summary": "Saves, lists and removes a user's favorite cities.",
+      "explanation": "When a user adds or removes a favorite, the frontend calls this part of the backend. It checks who the user is, then reads or updates their saved cities in the database.",
+      "sourceQuote": "save their favorite cities",
+      "createdBy": "features"
+    },
+    {
+      "id": "favorites-table",
+      "label": "Favorites Table",
+      "level": "service",
+      "parentId": "database",
+      "summary": "One row for each city a user has saved.",
+      "explanation": "A table is like a spreadsheet inside the database. Each row here links a user to one saved city, so the app can load everyone's favorites separately.",
+      "sourceQuote": "Favorites and user accounts are stored in PostgreSQL",
+      "createdBy": "features"
+    },
+    {
+      "id": "users-table",
+      "label": "Users Table",
+      "level": "service",
+      "parentId": "database",
+      "summary": "One row for each user account.",
+      "explanation": "This table stores each account's email and a scrambled (hashed) version of its password. The sign-in feature checks this table when someone logs in.",
+      "sourceQuote": "Favorites and user accounts are stored in PostgreSQL",
+      "createdBy": "features"
+    },
+    {
+      "id": "sign-in",
+      "label": "Sign Up and Sign In",
+      "level": "service",
+      "parentId": "auth",
+      "summary": "Email and password forms to create an account or log in.",
+      "explanation": "New users create an account with their email and a password, and returning users sign in with the same details. Only signed-in users can save favorites.",
+      "sourceQuote": "Users can sign up with email",
+      "createdBy": "features"
+    },
+    {
+      "id": "sessions",
+      "label": "Sessions",
+      "level": "service",
+      "parentId": "auth",
+      "summary": "Keeps users signed in between page visits.",
+      "explanation": "A session is how the app remembers that a user already signed in, so they don't have to log in on every page. This is a suggestion: the plan doesn't mention it, but sign-in needs it to work.",
+      "createdBy": "features"
+    },
+
+    {
+      "id": "react-search",
+      "label": "React",
+      "level": "tool",
+      "parentId": "city-search",
+      "summary": "JavaScript library for building the search box.",
+      "explanation": "React is a popular library for building user interfaces out of reusable pieces called components. Here it draws the search box and updates it as the user types.",
+      "sourceQuote": "The frontend is built with React",
+      "createdBy": "tech"
+    },
+    {
+      "id": "fetch-search",
+      "label": "Fetch API",
+      "level": "tool",
+      "parentId": "city-search",
+      "summary": "The browser's built-in way to call the backend.",
+      "explanation": "Fetch is built into every modern browser and sends requests to a server. The search box uses it to send the city name to the Weather API. This is a suggestion: the plan doesn't name it.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "react-weather",
+      "label": "React",
+      "level": "tool",
+      "parentId": "weather-view",
+      "summary": "Draws the current weather and forecast cards.",
+      "explanation": "The same React library builds the weather screen. Each day of the forecast is one small component that gets repeated five times.",
+      "sourceQuote": "The frontend is built with React",
+      "createdBy": "tech"
+    },
+    {
+      "id": "weather-icons",
+      "label": "Weather Icons",
+      "level": "tool",
+      "parentId": "weather-view",
+      "summary": "Small pictures for sun, rain, clouds and snow.",
+      "explanation": "Icons make the forecast quick to read at a glance. This is a suggestion: the plan doesn't mention icons, but OpenWeatherMap sends an icon code with each forecast that the app can use.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "react-favorites",
+      "label": "React",
+      "level": "tool",
+      "parentId": "favorites-list",
+      "summary": "Builds the list of saved cities.",
+      "explanation": "React draws the favorites list and updates it right away when the user adds or removes a city.",
+      "sourceQuote": "The frontend is built with React",
+      "createdBy": "tech"
+    },
+    {
+      "id": "nodejs-weather",
+      "label": "Node.js",
+      "level": "tool",
+      "parentId": "weather-api",
+      "summary": "Runs JavaScript on the server.",
+      "explanation": "Node.js lets developers write server code in JavaScript, the same language as the frontend. The Weather API is written with it.",
+      "sourceQuote": "A Node.js API",
+      "createdBy": "tech"
+    },
+    {
+      "id": "openweathermap",
+      "label": "OpenWeatherMap",
+      "level": "tool",
+      "parentId": "weather-api",
+      "summary": "Outside service that provides the weather data.",
+      "explanation": "OpenWeatherMap is a company that collects weather data worldwide and shares it through its own API. Its free plan limits how many calls the app can make, which is why the cache exists.",
+      "sourceQuote": "gets weather data from OpenWeatherMap",
+      "createdBy": "tech"
+    },
+    {
+      "id": "memory-cache",
+      "label": "In-memory Cache",
+      "level": "tool",
+      "parentId": "weather-cache",
+      "summary": "Keeps recent answers in the server's memory.",
+      "explanation": "The simplest cache stores answers in the server's own memory with a 10-minute timer. This is a suggestion: the plan asks for caching but doesn't say how.",
+      "sourceQuote": "caches results for 10 minutes",
+      "createdBy": "tech"
+    },
+    {
+      "id": "nodejs-favorites",
+      "label": "Node.js",
+      "level": "tool",
+      "parentId": "favorites-api",
+      "summary": "Runs the favorites code on the server.",
+      "explanation": "The Favorites API is part of the same Node.js server as the Weather API, so both share one program and one place to deploy.",
+      "sourceQuote": "A Node.js API",
+      "createdBy": "tech"
+    },
+    {
+      "id": "postgres-favorites",
+      "label": "PostgreSQL",
+      "level": "tool",
+      "parentId": "favorites-table",
+      "summary": "The database system that holds the favorites table.",
+      "explanation": "PostgreSQL is a free, widely used database. It stores data in tables and answers questions about it using a language called SQL.",
+      "sourceQuote": "stored in PostgreSQL",
+      "createdBy": "tech"
+    },
+    {
+      "id": "postgres-users",
+      "label": "PostgreSQL",
+      "level": "tool",
+      "parentId": "users-table",
+      "summary": "The database system that holds the users table.",
+      "explanation": "The users table lives in the same PostgreSQL database as the favorites, so the app can easily link each favorite to its owner.",
+      "sourceQuote": "stored in PostgreSQL",
+      "createdBy": "tech"
+    },
+    {
+      "id": "email-password",
+      "label": "Email and Password",
+      "level": "tool",
+      "parentId": "sign-in",
+      "summary": "Users sign in with an email address and a password.",
+      "explanation": "The simplest way to sign in: the user picks a password when signing up and types it again to log in.",
+      "sourceQuote": "Users can sign up with email",
+      "createdBy": "tech"
+    },
+    {
+      "id": "password-hashing",
+      "label": "Password Hashing",
+      "level": "tool",
+      "parentId": "sign-in",
+      "summary": "Scrambles passwords so they are never stored as plain text.",
+      "explanation": "Hashing turns a password into a scrambled code that can be checked but not reversed. This is a suggestion: the plan doesn't mention it, but every app with passwords needs it.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "session-cookies",
+      "label": "Session Cookies",
+      "level": "tool",
+      "parentId": "sessions",
+      "summary": "A small token the browser keeps to prove who the user is.",
+      "explanation": "After sign-in, the server gives the browser a cookie, a small piece of data it sends back on every request. This is a suggestion: the plan doesn't say how sessions work.",
+      "createdBy": "tech"
+    }
+  ],
+  "edges": [
+    { "id": "frontend-to-backend", "source": "frontend", "target": "backend", "label": "Asks for weather and favorites" },
+    { "id": "backend-to-database", "source": "backend", "target": "database", "label": "Reads and saves data" },
+    { "id": "frontend-to-auth", "source": "frontend", "target": "auth", "label": "Signs users in" },
+    { "id": "auth-to-database", "source": "auth", "target": "database", "label": "Stores accounts" },
+
+    { "id": "city-search-to-weather-api", "source": "city-search", "target": "weather-api", "label": "Sends the city name" },
+    { "id": "weather-api-to-weather-view", "source": "weather-api", "target": "weather-view", "label": "Returns the forecast" },
+    { "id": "weather-api-to-weather-cache", "source": "weather-api", "target": "weather-cache", "label": "Checks for a recent answer" },
+    { "id": "favorites-list-to-favorites-api", "source": "favorites-list", "target": "favorites-api", "label": "Adds or removes a city" },
+    { "id": "favorites-api-to-favorites-table", "source": "favorites-api", "target": "favorites-table", "label": "Stores favorites" },
+    { "id": "favorites-api-to-sessions", "source": "favorites-api", "target": "sessions", "label": "Checks who is asking" },
+    { "id": "sign-in-to-users-table", "source": "sign-in", "target": "users-table", "label": "Creates and checks accounts" },
+
+    { "id": "openweathermap-to-memory-cache", "source": "openweathermap", "target": "memory-cache", "label": "Fresh data is saved" }
+  ]
+}
