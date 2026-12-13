@@ -18,6 +18,7 @@ const goodDraft = {
       id: "frontend",
       label: "Frontend",
       color: "blue",
+      suggested: false,
       summary: "What users see in the browser.",
       explanation: "The part of the app in the browser. It shows the search box and results.",
       sourceQuote: "The frontend is built with React",
@@ -26,6 +27,7 @@ const goodDraft = {
       id: "backend",
       label: "Backend",
       color: "green",
+      suggested: false,
       summary: "The server that fetches weather.",
       explanation: "A program on a server. It calls the weather provider for the frontend.",
       sourceQuote: "a node.js API gets weather data", // different case: still in the plan
@@ -34,6 +36,7 @@ const goodDraft = {
       id: "database",
       label: "Database",
       color: "orange",
+      suggested: true,
       summary: "Stores favorites and accounts.",
       explanation: "Keeps information after the app closes, like favorite cities.",
       sourceQuote: "Data is stored in MongoDB", // not in the plan: should be dropped
@@ -89,6 +92,13 @@ describe("architecture agent", () => {
     expect(quotes.frontend).toBe("The frontend is built with React");
     expect(quotes.backend).toBe("a node.js API gets weather data");
     expect(quotes.database).toBeUndefined();
+  });
+
+  it("labels suggested domains so users can tell they weren't in the plan", async () => {
+    const result = await runArchitectureAgent({ plan: PLAN, converse: fakeConverse(goodDraft) });
+    const explanations = Object.fromEntries(result.nodes.map((n) => [n.id, n.explanation]));
+    expect(explanations.database).toMatch(/^Suggestion: Keeps information/);
+    expect(explanations.frontend).not.toContain("Suggestion");
   });
 
   it("uses the user's title as the project name", async () => {

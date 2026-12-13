@@ -12,10 +12,12 @@ import { callAgent, type ConverseFn, type TokenUsage } from "@/lib/server/bedroc
 import {
   EdgeDraftSchema,
   NotAPlanSchema,
+  NodeDraftFields,
   SHARED_RULES,
   buildEdges,
   checkEdges,
   formatPlan,
+  labelSuggestion,
   notAPlanError,
   verifiedQuote,
 } from "@/lib/server/agents/shared";
@@ -34,7 +36,7 @@ const DomainDraftSchema = MapNodeSchema.pick({
   summary: true,
   explanation: true,
   sourceQuote: true,
-}).extend({ color: ColorSchema });
+}).extend({ color: ColorSchema, ...NodeDraftFields });
 
 const ArchitectureDraftSchema = z
   .object({
@@ -100,7 +102,8 @@ Reply in this shape:
       "color": "blue",
       "summary": "Everything the user sees and clicks in the browser.",
       "explanation": "The frontend is the part of the app that runs in the user's browser. It shows the search box and the weather, and asks the backend for data.",
-      "sourceQuote": "The frontend is built with React"
+      "sourceQuote": "The frontend is built with React",
+      "suggested": false
     }
   ],
   "edges": [
@@ -145,7 +148,7 @@ export async function runArchitectureAgent(input: ArchitectureInput): Promise<Ar
     parentId: null,
     color: domain.color,
     summary: domain.summary,
-    explanation: domain.explanation,
+    explanation: labelSuggestion(domain.explanation, domain.suggested),
     sourceQuote: verifiedQuote(domain.sourceQuote, plan),
     createdBy: "architecture",
   }));

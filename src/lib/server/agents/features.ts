@@ -3,10 +3,14 @@ import { IdSchema, MAP_LIMITS, MapNodeSchema, type MapEdge, type MapNode, type P
 import { callAgent, type ConverseFn, type TokenUsage } from "@/lib/server/bedrock";
 import {
   EdgeDraftSchema,
+  NodeDraftFields,
   SHARED_RULES,
   buildEdges,
+  checkChildren,
   checkEdges,
   formatPlan,
+  renameTakenIds,
+  labelSuggestion,
   verifiedQuote,
 } from "@/lib/server/agents/shared";
 
@@ -23,7 +27,7 @@ const ServiceDraftSchema = MapNodeSchema.pick({
   summary: true,
   explanation: true,
   sourceQuote: true,
-}).extend({ domainId: IdSchema });
+}).extend({ domainId: IdSchema, ...NodeDraftFields });
 
 const FeaturesDraftSchema = z.object({
   services: z.array(ServiceDraftSchema).min(1),
@@ -33,44 +37,24 @@ export type FeaturesDraft = z.infer<typeof FeaturesDraftSchema>;
 
 /** Builds the reply schema for one map, so it can check the services against its domains. */
 export function featuresReplySchema(domainIds: readonly string[]) {
-  const domains = new Set(domainIds);
-  return FeaturesDraftSchema.superRefine((draft, ctx) => {
-    const ids = new Set<string>();
-    const perDomain = new Map<string, number>();
-
-    draft.services.forEach((service, i) => {
-      if (domains.has(service.id)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["services", i, "id"],
-          message: `"${service.id}" is already a domain id. Give the service its own id.`,
-        });
-      } else if (ids.has(service.id)) {
-        ctx.addIssue({ code: "custom", path: ["services", i, "id"], message: `Duplicate service id "${service.id}".` });
-      }
-      ids.add(service.id);
-
-      if (!domains.has(service.domainId)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["services", i, "domainId"],
-          message: `"${service.domainId}" is not a domain id. Use one of: ${domainIds.join(", ")}.`,
-        });
-      }
-      perDomain.set(service.domainId, (perDomain.get(service.domainId) ?? 0) + 1);
-    });
-
-    for (const domainId of domainIds) {
-      const count = perDomain.get(domainId) ?? 0;
-      if (count < MIN_SERVICES || count > MAX_SERVICES) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["services"],
-          message: `Domain "${domainId}" needs ${MIN_SERVICES} to ${MAX_SERVICES} services, found ${count}.`,
-        });
-      }
-    }
-
+  const existingIds = new Set(domainIds);
+  return FeaturesDraftSchema.transform((draft) => {
+    const fixed = renameTakenIds(draft.services, draft.edges, existingIds, "service");
+    return { services: fixed.children, edges: fixed.edges };
+  }).superRefine((draft, ctx) => {
+    const ids = checkChildren(
+      draft.services.map((s) => ({ id: s.id, parentId: s.domainId })),
+      {
+        listKey: "services",
+        parentKey: "domainId",
+        childKind: "service",
+        parentKind: "domain",
+        parentIds: domainIds,
+        existingIds,
+        limits: MAP_LIMITS.servicesPerDomain,
+      },
+      ctx,
+    );
     checkEdges(draft.edges, ids, "service", ctx);
   });
 }
@@ -98,7 +82,8 @@ Reply in this shape:
       "label": "City Search",
       "summary": "A search box where the user types a city name.",
       "explanation": "This is the first thing users see. They type a city name, and the app sends it to the backend, the server side of the app, to look up the weather.",
-      "sourceQuote": "people search for any city"
+      "sourceQuote": "people search for any city",
+      "suggested": false
     }
   ],
   "edges": [
@@ -153,7 +138,7 @@ ${formatPlan(plan)}`;
     level: "service",
     parentId: service.domainId,
     summary: service.summary,
-    explanation: service.explanation,
+    explanation: labelSuggestion(service.explanation, service.suggested),
     sourceQuote: verifiedQuote(service.sourceQuote, plan),
     createdBy: "features",
   }));

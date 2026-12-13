@@ -15,6 +15,7 @@ function service(id: string, domainId: string, extra: Record<string, unknown> = 
     label: id,
     summary: `The ${id} service.`,
     explanation: `The ${id} service does one job for the ${domainId} part of the app.`,
+    suggested: false,
     ...extra,
   };
 }
@@ -73,7 +74,6 @@ describe("features agent", () => {
       services: [
         service("city-search", "frontend"),
         service("weather-api", "server"), // not a domain
-        service("database", "database"), // reuses a domain id
       ],
       edges: [{ source: "city-search", target: "nowhere" }],
     };
@@ -83,8 +83,7 @@ describe("features agent", () => {
     expect(converse).toHaveBeenCalledTimes(2);
     const feedback = retryFeedback(converse);
     expect(feedback).toContain('"server" is not a domain id');
-    expect(feedback).toContain('"database" is already a domain id');
-    expect(feedback).toContain('Domain "auth" needs 1 to 6 services, found 0');
+    expect(feedback).toContain('The domain "auth" needs 1 to 6 services, found 0');
     expect(feedback).toContain('"nowhere" is not one of your service ids');
   });
 
@@ -98,7 +97,18 @@ describe("features agent", () => {
     };
     const converse = fakeConverse(crowded, goodDraft);
     await runFeaturesAgent({ ...base, converse });
-    expect(retryFeedback(converse)).toContain('Domain "frontend" needs 1 to 6 services, found 7');
+    expect(retryFeedback(converse)).toContain('The domain "frontend" needs 1 to 6 services, found 7');
+  });
+
+  it("renames a service that reuses a domain id, without retrying", async () => {
+    const draft = structuredClone(goodDraft);
+    draft.services[2] = service("database", "database");
+    draft.edges[1] = { source: "sign-in", target: "database", label: "Checks accounts" };
+    const converse = fakeConverse(draft);
+    const result = await runFeaturesAgent({ ...base, converse });
+    expect(converse).toHaveBeenCalledTimes(1);
+    expect(result.nodes.find((n) => n.id === "database-service")?.parentId).toBe("database");
+    expect(result.edges[1]).toMatchObject({ source: "sign-in", target: "database-service" });
   });
 
   it("merges repeated edges instead of retrying", async () => {
