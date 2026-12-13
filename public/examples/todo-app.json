@@ -1,0 +1,385 @@
+{
+  "version": "1.0",
+  "project": {
+    "name": "TaskTrail",
+    "summary": "A to-do app where students track homework and personal tasks in lists, see what is due today, and get a reminder email each morning."
+  },
+  "nodes": [
+    {
+      "id": "frontend",
+      "label": "Frontend",
+      "level": "domain",
+      "parentId": null,
+      "color": "blue",
+      "summary": "The screens students use to add, check off and organize tasks.",
+      "explanation": "The frontend is the part of the app that runs in the user's browser. It shows the task lists, the Today view and the forms for adding tasks, and it asks the backend to save every change.",
+      "sourceQuote": "The frontend is built with React and Tailwind CSS",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "backend",
+      "label": "Backend",
+      "level": "domain",
+      "parentId": null,
+      "color": "green",
+      "summary": "A small server that saves, changes and deletes tasks.",
+      "explanation": "The backend is a program running on a server, not in the browser. It receives changes from the frontend, checks who is asking, and writes them to the database so tasks are never lost.",
+      "sourceQuote": "A small Express API handles creating, updating and deleting tasks",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "database",
+      "label": "Database",
+      "level": "domain",
+      "parentId": null,
+      "color": "orange",
+      "summary": "Where accounts, lists and tasks are stored.",
+      "explanation": "A database keeps information safe after the user closes the app. This project stores three kinds of things in it: user accounts, lists and tasks.",
+      "sourceQuote": "Everything is stored in a PostgreSQL database",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "auth",
+      "label": "Accounts and Sign-in",
+      "level": "domain",
+      "parentId": null,
+      "color": "purple",
+      "summary": "Lets students create an account so their tasks stay private.",
+      "explanation": "Authentication (auth) is how the app knows who a user is. Each student needs an account so the app shows them only their own tasks.",
+      "sourceQuote": "Users can sign up with email and a password",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "reminders",
+      "label": "Daily Reminders",
+      "level": "domain",
+      "parentId": null,
+      "color": "yellow",
+      "summary": "Emails each user a list of what is due, every morning at 8 AM.",
+      "explanation": "This part of the app works on its own, without anyone clicking anything. Every morning it finds the tasks due that day and emails each user a short list, so nothing slips through the cracks.",
+      "sourceQuote": "Every morning at 8 AM, the app sends a reminder email",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "task-lists",
+      "label": "Task Lists",
+      "level": "service",
+      "parentId": "frontend",
+      "summary": "Groups tasks into lists like School or Personal.",
+      "explanation": "Lists keep different parts of a student's life apart. Users can open one list at a time, check tasks off as done, or delete tasks they no longer need.",
+      "sourceQuote": "Tasks can be grouped into lists like \"School\" or \"Personal\"",
+      "createdBy": "features"
+    },
+    {
+      "id": "today-view",
+      "label": "Today View",
+      "level": "service",
+      "parentId": "frontend",
+      "summary": "Shows only the tasks due today, across every list.",
+      "explanation": "This screen answers the question \"what do I need to do today?\". It gathers tasks from all lists and hides everything that isn't due today.",
+      "sourceQuote": "a Today view that shows only tasks due today",
+      "createdBy": "features"
+    },
+    {
+      "id": "task-editor",
+      "label": "Add and Edit Tasks",
+      "level": "service",
+      "parentId": "frontend",
+      "summary": "A form for a task's title, due date and priority.",
+      "explanation": "This form is used both to create a new task and to change an existing one. Every task needs a title, and the due date and priority are optional extras.",
+      "sourceQuote": "Each task has a title, an optional due date and a priority",
+      "createdBy": "features"
+    },
+    {
+      "id": "mobile-layout",
+      "label": "Phone-friendly Layout",
+      "level": "service",
+      "parentId": "frontend",
+      "summary": "Makes every screen easy to use on a small phone screen.",
+      "explanation": "Most students check their tasks on their phones, so buttons must be big enough to tap and text must fit without zooming. The layout adjusts itself to the size of the screen.",
+      "sourceQuote": "work well on phones since most students check their tasks on the go",
+      "createdBy": "features"
+    },
+    {
+      "id": "tasks-api",
+      "label": "Tasks API",
+      "level": "service",
+      "parentId": "backend",
+      "summary": "Creates, updates, completes and deletes tasks.",
+      "explanation": "An API is a set of addresses other programs can call to get or change data. The frontend calls this one whenever a task is added, edited, checked off or deleted.",
+      "sourceQuote": "handles creating, updating and deleting tasks",
+      "createdBy": "features"
+    },
+    {
+      "id": "lists-api",
+      "label": "Lists API",
+      "level": "service",
+      "parentId": "backend",
+      "summary": "Creates, renames and deletes lists.",
+      "explanation": "This part of the backend manages the lists that hold tasks. It also makes sure that deleting a list doesn't leave its tasks floating around with no home.",
+      "sourceQuote": "Tasks can be grouped into lists",
+      "createdBy": "features"
+    },
+    {
+      "id": "tasks-table",
+      "label": "Tasks Table",
+      "level": "service",
+      "parentId": "database",
+      "summary": "One row for each task, with its title, due date and priority.",
+      "explanation": "A table is like a spreadsheet inside the database. Each row here is one task and records which list and which user it belongs to and whether it is done.",
+      "sourceQuote": "Each task has a title, an optional due date and a priority",
+      "createdBy": "features"
+    },
+    {
+      "id": "lists-table",
+      "label": "Lists Table",
+      "level": "service",
+      "parentId": "database",
+      "summary": "One row for each list a user has made.",
+      "explanation": "Each row stores a list's name and its owner. Tasks point to a row in this table to say which list they are in.",
+      "sourceQuote": "grouped into lists like \"School\" or \"Personal\"",
+      "createdBy": "features"
+    },
+    {
+      "id": "users-table",
+      "label": "Users Table",
+      "level": "service",
+      "parentId": "database",
+      "summary": "One row for each student account.",
+      "explanation": "This table stores each account's email and a scrambled (hashed) version of its password. Sign-in checks it at login, and the reminder job reads it to know where to send emails.",
+      "sourceQuote": "Users can sign up with email and a password",
+      "createdBy": "features"
+    },
+    {
+      "id": "sign-in",
+      "label": "Sign Up and Sign In",
+      "level": "service",
+      "parentId": "auth",
+      "summary": "Email and password forms to create an account or log in.",
+      "explanation": "New students create an account with their email and a password, and returning students log in with the same details. After that, the app keeps them signed in so they don't have to log in every time.",
+      "sourceQuote": "Users can sign up with email and a password",
+      "createdBy": "features"
+    },
+    {
+      "id": "daily-scheduler",
+      "label": "Morning Scheduler",
+      "level": "service",
+      "parentId": "reminders",
+      "summary": "Wakes up at 8 AM every day to start the reminder run.",
+      "explanation": "A scheduler is a timer that runs code at a set time without a user asking. This one starts the reminder process once a day at 8 AM.",
+      "sourceQuote": "Every morning at 8 AM",
+      "createdBy": "features"
+    },
+    {
+      "id": "reminder-email",
+      "label": "Reminder Email",
+      "level": "service",
+      "parentId": "reminders",
+      "summary": "Builds and sends each user's list of tasks due today.",
+      "explanation": "For each user, this step looks up the tasks due today and turns them into a short, readable email. Users with nothing due can be skipped so they don't get empty emails.",
+      "sourceQuote": "sends a reminder email listing the tasks due that day",
+      "createdBy": "features"
+    },
+    {
+      "id": "react-lists",
+      "label": "React",
+      "level": "tool",
+      "parentId": "task-lists",
+      "summary": "Builds the list screens out of reusable pieces.",
+      "explanation": "React is a popular library for building user interfaces from small pieces called components. A task row, for example, is written once and reused for every task in every list.",
+      "sourceQuote": "The frontend is built with React",
+      "createdBy": "tech"
+    },
+    {
+      "id": "tailwind-lists",
+      "label": "Tailwind CSS",
+      "level": "tool",
+      "parentId": "task-lists",
+      "summary": "Styles the lists with ready-made classes.",
+      "explanation": "Tailwind CSS is a styling tool where you add short class names like \"p-4\" straight into your markup. It makes it quick to give the lists a clean, consistent look.",
+      "sourceQuote": "React and Tailwind CSS",
+      "createdBy": "tech"
+    },
+    {
+      "id": "react-today",
+      "label": "React",
+      "level": "tool",
+      "parentId": "today-view",
+      "summary": "Draws the Today screen from the same task components.",
+      "explanation": "The Today view reuses the task row component from the lists. That keeps both screens looking and behaving the same.",
+      "sourceQuote": "The frontend is built with React",
+      "createdBy": "tech"
+    },
+    {
+      "id": "date-filter",
+      "label": "Due Date Filter",
+      "level": "tool",
+      "parentId": "today-view",
+      "summary": "Picks out the tasks whose due date is today.",
+      "explanation": "A filter keeps only the items that match a rule, here \"due date is today\". It should use the user's own time zone so a task due tonight doesn't show up as tomorrow.",
+      "sourceQuote": "shows only tasks due today",
+      "createdBy": "tech"
+    },
+    {
+      "id": "react-editor",
+      "label": "React",
+      "level": "tool",
+      "parentId": "task-editor",
+      "summary": "Builds the add and edit form.",
+      "explanation": "React keeps track of what the user has typed so far and updates the form as they go. The same form component is used for both new and existing tasks.",
+      "sourceQuote": "The frontend is built with React",
+      "createdBy": "tech"
+    },
+    {
+      "id": "form-validation",
+      "label": "Form Validation",
+      "level": "tool",
+      "parentId": "task-editor",
+      "summary": "Checks the form before saving, like making sure there is a title.",
+      "explanation": "Validation catches mistakes before they are saved, such as an empty title or a date in the wrong format. This is a suggestion: the plan doesn't mention it, but it prevents confusing broken tasks.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "tailwind-mobile",
+      "label": "Tailwind Responsive Classes",
+      "level": "tool",
+      "parentId": "mobile-layout",
+      "summary": "Changes the layout depending on screen size.",
+      "explanation": "Tailwind has prefixes like \"md:\" that apply a style only on bigger screens. That lets the app show one column on phones and more room on laptops.",
+      "sourceQuote": "React and Tailwind CSS",
+      "createdBy": "tech"
+    },
+    {
+      "id": "express-tasks",
+      "label": "Express",
+      "level": "tool",
+      "parentId": "tasks-api",
+      "summary": "The Node.js framework that runs the Tasks API.",
+      "explanation": "Express is a small, popular framework for building web servers in JavaScript with Node.js. It maps each address, like \"save this task\", to the code that handles it.",
+      "sourceQuote": "A small Express API",
+      "createdBy": "tech"
+    },
+    {
+      "id": "auth-check",
+      "label": "Ownership Check",
+      "level": "tool",
+      "parentId": "tasks-api",
+      "summary": "Makes sure users can only touch their own tasks.",
+      "explanation": "Before changing a task, the API checks that it belongs to the signed-in user. This is a suggestion: the plan doesn't say it, but without it one user could edit another's tasks.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "express-lists",
+      "label": "Express",
+      "level": "tool",
+      "parentId": "lists-api",
+      "summary": "Runs the Lists API in the same server as tasks.",
+      "explanation": "The Lists API lives in the same Express server as the Tasks API. That means one program to run and one place to deploy.",
+      "sourceQuote": "A small Express API",
+      "createdBy": "tech"
+    },
+    {
+      "id": "postgres-tasks",
+      "label": "PostgreSQL",
+      "level": "tool",
+      "parentId": "tasks-table",
+      "summary": "The database system that holds the tasks table.",
+      "explanation": "PostgreSQL is a free, widely used database. It stores data in tables and answers questions about it using a language called SQL.",
+      "sourceQuote": "stored in a PostgreSQL database",
+      "createdBy": "tech"
+    },
+    {
+      "id": "postgres-lists",
+      "label": "PostgreSQL",
+      "level": "tool",
+      "parentId": "lists-table",
+      "summary": "The database system that holds the lists table.",
+      "explanation": "The lists live in the same PostgreSQL database as the tasks. That makes it easy to ask for \"all tasks in the School list\" in one query.",
+      "sourceQuote": "stored in a PostgreSQL database",
+      "createdBy": "tech"
+    },
+    {
+      "id": "postgres-users",
+      "label": "PostgreSQL",
+      "level": "tool",
+      "parentId": "users-table",
+      "summary": "The database system that holds the users table.",
+      "explanation": "Accounts are stored next to lists and tasks in the same PostgreSQL database. Each list and task row points back to its owner here.",
+      "sourceQuote": "stored in a PostgreSQL database",
+      "createdBy": "tech"
+    },
+    {
+      "id": "email-password",
+      "label": "Email and Password",
+      "level": "tool",
+      "parentId": "sign-in",
+      "summary": "Students sign in with an email address and a password.",
+      "explanation": "This is the simplest way to sign in. The user picks a password when signing up and types it again to log in.",
+      "sourceQuote": "sign up with email and a password",
+      "createdBy": "tech"
+    },
+    {
+      "id": "password-hashing",
+      "label": "Password Hashing",
+      "level": "tool",
+      "parentId": "sign-in",
+      "summary": "Scrambles passwords so they are never stored as plain text.",
+      "explanation": "Hashing turns a password into a scrambled code that can be checked but not reversed. This is a suggestion: the plan doesn't mention it, but every app with passwords needs it.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "session-cookies",
+      "label": "Session Cookies",
+      "level": "tool",
+      "parentId": "sign-in",
+      "summary": "A small token the browser keeps to prove who the user is.",
+      "explanation": "After sign-in, the server gives the browser a cookie, a small piece of data it sends back with every request. This is a suggestion: the plan doesn't say how users stay signed in.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "cron-job",
+      "label": "Cron Job",
+      "level": "tool",
+      "parentId": "daily-scheduler",
+      "summary": "A timed task that runs at 8 AM every day.",
+      "explanation": "Cron is a classic way to tell a server \"run this at this time\". This is a suggestion: the plan says when reminders go out but not how they are triggered.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "email-service",
+      "label": "Email Sending Service",
+      "level": "tool",
+      "parentId": "reminder-email",
+      "summary": "A service that delivers emails so they don't land in spam.",
+      "explanation": "Sending email reliably is hard, so most apps hand it to a service built for it. This is a suggestion: the plan doesn't name one, so the team still needs to choose a provider.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "email-template",
+      "label": "Email Template",
+      "level": "tool",
+      "parentId": "reminder-email",
+      "summary": "The layout of the reminder email, filled in for each user.",
+      "explanation": "A template is a reusable email design with blanks for the user's name and tasks. This is a suggestion: it keeps every reminder looking tidy without writing each one by hand.",
+      "createdBy": "tech"
+    }
+  ],
+  "edges": [
+    { "id": "frontend-to-backend", "source": "frontend", "target": "backend", "label": "Sends task changes" },
+    { "id": "backend-to-database", "source": "backend", "target": "database", "label": "Reads and saves tasks" },
+    { "id": "frontend-to-auth", "source": "frontend", "target": "auth", "label": "Signs users in" },
+    { "id": "auth-to-database", "source": "auth", "target": "database", "label": "Stores accounts" },
+    { "id": "reminders-to-database", "source": "reminders", "target": "database", "label": "Finds tasks due today" },
+    { "id": "task-editor-to-tasks-api", "source": "task-editor", "target": "tasks-api", "label": "Sends new or edited tasks" },
+    { "id": "tasks-api-to-task-lists", "source": "tasks-api", "target": "task-lists", "label": "Returns the user's tasks" },
+    { "id": "today-view-to-tasks-api", "source": "today-view", "target": "tasks-api", "label": "Asks for tasks due today" },
+    { "id": "task-lists-to-lists-api", "source": "task-lists", "target": "lists-api", "label": "Creates and renames lists" },
+    { "id": "tasks-api-to-tasks-table", "source": "tasks-api", "target": "tasks-table", "label": "Saves tasks" },
+    { "id": "lists-api-to-lists-table", "source": "lists-api", "target": "lists-table", "label": "Saves lists" },
+    { "id": "tasks-api-to-sign-in", "source": "tasks-api", "target": "sign-in", "label": "Checks who is asking" },
+    { "id": "sign-in-to-users-table", "source": "sign-in", "target": "users-table", "label": "Creates and checks accounts" },
+    { "id": "daily-scheduler-to-reminder-email", "source": "daily-scheduler", "target": "reminder-email", "label": "Starts the 8 AM run" },
+    { "id": "reminder-email-to-tasks-table", "source": "reminder-email", "target": "tasks-table", "label": "Looks up tasks due today" },
+    { "id": "reminder-email-to-users-table", "source": "reminder-email", "target": "users-table", "label": "Gets email addresses" }
+  ]
+}
