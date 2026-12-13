@@ -2,23 +2,24 @@
 
 import {
   Background,
-  Controls,
   ReactFlow,
   ReactFlowProvider,
   useEdgesState,
   useNodesState,
-  useReactFlow,
   type Edge,
   type NodeMouseHandler,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { getNodeColors } from "@/lib/colors";
 import { layoutGraph, type LayoutDirection } from "@/lib/layout";
 import type { Level } from "@/lib/map-schema";
 import { getVisibleGraph } from "@/lib/visible-graph";
 import { getDomainColor, useMapStore } from "@/store/map-store";
+import { MapControls } from "./MapControls";
 import { MapNode, type MapNodeType } from "./MapNode";
+import { SidePanel } from "./SidePanel";
+import { useAutoFit } from "./use-auto-fit";
 
 const nodeTypes = { map: MapNode };
 
@@ -50,9 +51,8 @@ function MapFlow() {
 
   const [flowNodes, setFlowNodes, onNodesChange] = useNodesState<MapNodeType>([]);
   const [flowEdges, setFlowEdges, onEdgesChange] = useEdgesState<Edge>([]);
-  const { fitView } = useReactFlow();
   const direction = useScreenDirection();
-  const hasFitted = useRef(false);
+  const { requestFit, layoutApplied } = useAutoFit(flowNodes, nodes, expandedIds, direction);
 
   const visible = useMemo(() => getVisibleGraph(nodes, edges, expandedIds), [nodes, edges, expandedIds]);
 
@@ -117,10 +117,7 @@ function MapFlow() {
 
         setFlowNodes(nextNodes);
         setFlowEdges(nextEdges);
-        if (!hasFitted.current && nextNodes.length > 0) {
-          hasFitted.current = true;
-          void fitView({ padding: 0.15 });
-        }
+        layoutApplied();
       })
       .catch(() => {
         // A failed layout keeps the last good picture on screen.
@@ -128,7 +125,7 @@ function MapFlow() {
     return () => {
       cancelled = true;
     };
-  }, [visible, direction, nodes, setFlowNodes, setFlowEdges, fitView]);
+  }, [visible, direction, nodes, setFlowNodes, setFlowEdges, layoutApplied]);
 
   // Selection only restyles boxes, so it does not need a new layout.
   const shownNodes = useMemo(
@@ -162,17 +159,18 @@ function MapFlow() {
       maxZoom={2}
     >
       <Background gap={24} color="#27272a" />
-      <Controls showInteractive={false} />
+      <MapControls onBulkChange={requestFit} />
     </ReactFlow>
   );
 }
 
-/** The interactive map. Reads the map from the store; fills its container. */
+/** The interactive map with its controls and details panel. Reads the map from the store; fills its container. */
 export function MapCanvas() {
   return (
-    <div className="h-full w-full">
+    <div className="relative h-full w-full">
       <ReactFlowProvider>
         <MapFlow />
+        <SidePanel />
       </ReactFlowProvider>
     </div>
   );
