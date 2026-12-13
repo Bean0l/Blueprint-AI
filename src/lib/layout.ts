@@ -15,7 +15,7 @@ export const LEAF_SIZE: Record<Level, Size> = {
 };
 
 /** Room at the top of an expanded box for its label and summary. */
-export const HEADER_HEIGHT = 64;
+export const HEADER_HEIGHT = 84;
 const SIDE_PADDING = 16;
 const MIN_EXPANDED_WIDTH = 260;
 
