@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { PagePlaceholder } from "@/components/page-placeholder";
 import { EXAMPLE_NAMES, isExampleName } from "@/lib/examples";
+import { ExampleMap } from "./ExampleMap";
 
 export const dynamicParams = false;
 
@@ -11,5 +11,5 @@ export function generateStaticParams() {
 export default async function ExamplePage({ params }: PageProps<"/examples/[name]">) {
   const { name } = await params;
   if (!isExampleName(name)) notFound();
-  return <PagePlaceholder title="Example map" description={`The ${name} example will show here.`} />;
+  return <ExampleMap name={name} />;
 }
