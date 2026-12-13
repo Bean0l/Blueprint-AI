@@ -14,6 +14,9 @@ export const LEAF_SIZE: Record<Level, Size> = {
   tool: { width: 200, height: 80 },
 };
 
+/** RIGHT suits wide screens, DOWN suits tall phone screens. */
+export type LayoutDirection = "RIGHT" | "DOWN";
+
 /** Room at the top of an expanded box for its label and summary. */
 export const HEADER_HEIGHT = 84;
 const SIDE_PADDING = 16;
@@ -23,7 +26,6 @@ const elk = new ELK();
 
 const ROOT_OPTIONS: Record<string, string> = {
   "elk.algorithm": "layered",
-  "elk.direction": "RIGHT",
   "elk.hierarchyHandling": "INCLUDE_CHILDREN",
   "elk.spacing.nodeNode": "40",
   "elk.layered.spacing.nodeNodeBetweenLayers": "80",
@@ -42,9 +44,16 @@ const EXPANDED_OPTIONS: Record<string, string> = {
 };
 
 /** Lay out the visible graph with nested boxes. Expanded boxes grow to fit their children. */
-export async function layoutGraph(graph: VisibleGraph): Promise<Map<string, NodeBox>> {
+export async function layoutGraph(
+  graph: VisibleGraph,
+  direction: LayoutDirection = "RIGHT",
+): Promise<Map<string, NodeBox>> {
   const elkNodes = new Map<string, ElkNode>();
-  const root: ElkNode = { id: "__root__", layoutOptions: ROOT_OPTIONS, children: [] };
+  const root: ElkNode = {
+    id: "__root__",
+    layoutOptions: { ...ROOT_OPTIONS, "elk.direction": direction },
+    children: [],
+  };
 
   // Parents come before children in graph.nodes, so each parent exists when its children arrive.
   for (const visible of graph.nodes) {

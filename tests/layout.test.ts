@@ -73,6 +73,13 @@ describe("layout", () => {
     expectNoOverlaps(graph, await layoutGraph(graph));
   });
 
+  it("never overlaps top to bottom either, for phones", async () => {
+    for (const expanded of [new Set<string>(), new Set(["frontend"]), allParents]) {
+      const graph = getVisibleGraph(weather.nodes, weather.edges, expanded);
+      expectNoOverlaps(graph, await layoutGraph(graph, "DOWN"));
+    }
+  });
+
   it("never overlaps with each domain expanded on its own", async () => {
     for (const domain of weather.nodes.filter((n) => n.level === "domain")) {
       const graph = getVisibleGraph(weather.nodes, weather.edges, new Set([domain.id]));

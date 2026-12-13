@@ -12,9 +12,9 @@ import {
   type NodeMouseHandler,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { getNodeColors } from "@/lib/colors";
-import { layoutGraph } from "@/lib/layout";
+import { layoutGraph, type LayoutDirection } from "@/lib/layout";
 import type { Level } from "@/lib/map-schema";
 import { getVisibleGraph } from "@/lib/visible-graph";
 import { getDomainColor, useMapStore } from "@/store/map-store";
@@ -23,6 +23,22 @@ import { MapNode, type MapNodeType } from "./MapNode";
 const nodeTypes = { map: MapNode };
 
 const DEPTH: Record<Level, number> = { domain: 0, service: 1, tool: 2 };
+
+const TALL_QUERY = "(max-aspect-ratio: 1/1)";
+
+/** Lay out top to bottom on tall screens (phones), left to right on wide ones. */
+function useScreenDirection(): LayoutDirection {
+  const tall = useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(TALL_QUERY);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(TALL_QUERY).matches,
+    () => false,
+  );
+  return tall ? "DOWN" : "RIGHT";
+}
 
 function MapFlow() {
   const nodes = useMapStore((s) => s.nodes);
@@ -35,6 +51,7 @@ function MapFlow() {
   const [flowNodes, setFlowNodes, onNodesChange] = useNodesState<MapNodeType>([]);
   const [flowEdges, setFlowEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const { fitView } = useReactFlow();
+  const direction = useScreenDirection();
   const hasFitted = useRef(false);
 
   const visible = useMemo(() => getVisibleGraph(nodes, edges, expandedIds), [nodes, edges, expandedIds]);
@@ -42,7 +59,7 @@ function MapFlow() {
   // Re-run the layout whenever the visible set changes. Ignore results that arrive after a newer change.
   useEffect(() => {
     let cancelled = false;
-    layoutGraph(visible)
+    layoutGraph(visible, direction)
       .then((boxes) => {
         if (cancelled) return;
         const depthOf = new Map<string, number>();
@@ -70,6 +87,7 @@ function MapFlow() {
                 expanded: v.expanded,
                 hasChildren: v.hasChildren,
                 selected: false,
+                direction,
               },
             },
           ];
@@ -110,7 +128,7 @@ function MapFlow() {
     return () => {
       cancelled = true;
     };
-  }, [visible, nodes, setFlowNodes, setFlowEdges, fitView]);
+  }, [visible, direction, nodes, setFlowNodes, setFlowEdges, fitView]);
 
   // Selection only restyles boxes, so it does not need a new layout.
   const shownNodes = useMemo(

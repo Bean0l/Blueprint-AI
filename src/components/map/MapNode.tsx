@@ -4,7 +4,7 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { memo } from "react";
 import type { NodeColors } from "@/lib/colors";
-import { HEADER_HEIGHT } from "@/lib/layout";
+import { HEADER_HEIGHT, type LayoutDirection } from "@/lib/layout";
 import type { MapNode as MapNodeData } from "@/lib/map-schema";
 
 export type MapNodeType = Node<
@@ -14,6 +14,7 @@ export type MapNodeType = Node<
     expanded: boolean;
     hasChildren: boolean;
     selected: boolean;
+    direction: LayoutDirection;
   },
   "map"
 >;
@@ -26,7 +27,8 @@ const LEVEL_TEXT = {
 
 /** One box on the map. Collapsed it shows label and summary; expanded it becomes a frame around its children. */
 function MapNodeComponent({ data, width, height }: NodeProps<MapNodeType>) {
-  const { mapNode, colors, expanded, hasChildren, selected } = data;
+  const { mapNode, colors, expanded, hasChildren, selected, direction } = data;
+  const [targetSide, sourceSide] = direction === "DOWN" ? [Position.Top, Position.Bottom] : [Position.Left, Position.Right];
   const text = LEVEL_TEXT[mapNode.level];
   const Chevron = expanded ? ChevronDown : ChevronRight;
 
@@ -43,7 +45,7 @@ function MapNodeComponent({ data, width, height }: NodeProps<MapNodeType>) {
       }}
       title={mapNode.summary}
     >
-      <Handle type="target" position={Position.Left} className="!opacity-0" isConnectable={false} />
+      <Handle type="target" position={targetSide} className="!opacity-0" isConnectable={false} />
       <div
         className="flex flex-col gap-1 px-3 py-2.5"
         style={expanded ? { height: HEADER_HEIGHT } : undefined}
@@ -57,7 +59,7 @@ function MapNodeComponent({ data, width, height }: NodeProps<MapNodeType>) {
           {mapNode.summary}
         </p>
       </div>
-      <Handle type="source" position={Position.Right} className="!opacity-0" isConnectable={false} />
+      <Handle type="source" position={sourceSide} className="!opacity-0" isConnectable={false} />
     </div>
   );
 }
