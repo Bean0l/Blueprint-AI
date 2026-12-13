@@ -1,0 +1,681 @@
+{
+  "version": "1.0",
+  "project": {
+    "name": "ThreadCraft",
+    "summary": "An online store for a small handmade clothing business, with product browsing, a cart, Stripe checkout, customer accounts and an admin dashboard for the owner."
+  },
+  "nodes": [
+    {
+      "id": "storefront",
+      "label": "Storefront",
+      "level": "domain",
+      "parentId": null,
+      "color": "blue",
+      "summary": "Everything shoppers see: products, cart and checkout.",
+      "explanation": "The storefront is the public website that runs in the shopper's browser. It shows the products, holds the shopping cart and walks people through checkout, asking the backend for data along the way.",
+      "sourceQuote": "The frontend will be built with Next.js and Tailwind CSS",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "backend",
+      "label": "Backend API",
+      "level": "domain",
+      "parentId": null,
+      "color": "green",
+      "summary": "Server code that handles products, orders and payments.",
+      "explanation": "The backend is code that runs on a server, not in the browser. It keeps secret keys safe, talks to the database and outside services, and makes sure prices and stock can't be changed by shoppers.",
+      "sourceQuote": "the backend will be Node.js API routes",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "admin",
+      "label": "Admin Dashboard",
+      "level": "domain",
+      "parentId": null,
+      "color": "pink",
+      "summary": "Private pages where the owner manages products and orders.",
+      "explanation": "A dashboard is a control panel. Only the store owner can open it, and it is where they add products, update stock and keep track of orders that need shipping.",
+      "sourceQuote": "The owner needs an admin dashboard",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "database",
+      "label": "Database",
+      "level": "domain",
+      "parentId": null,
+      "color": "orange",
+      "summary": "Where products, orders and customers are stored.",
+      "explanation": "A database keeps information safe and organized after the page is closed. This store keeps three main kinds of records: products, orders and customers.",
+      "sourceQuote": "Products, orders and customers are stored in PostgreSQL",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "accounts",
+      "label": "Accounts and Sign-in",
+      "level": "domain",
+      "parentId": null,
+      "color": "purple",
+      "summary": "Optional customer accounts, plus locked-down owner access.",
+      "explanation": "Authentication (auth) is how the site knows who someone is. Shoppers can buy as guests or sign up for extras, and the owner needs a secure login for the dashboard.",
+      "sourceQuote": "customers who sign up can see their order history",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "outside-services",
+      "label": "Outside Services",
+      "level": "domain",
+      "parentId": null,
+      "color": "teal",
+      "summary": "Other companies' tools for payments, photos and email.",
+      "explanation": "Some jobs are better handed to specialist companies instead of built from scratch. This store uses Stripe to take card payments, Amazon S3 to keep photos and SendGrid to send emails.",
+      "sourceQuote": "check out with a credit card through Stripe",
+      "createdBy": "architecture"
+    },
+    {
+      "id": "product-browsing",
+      "label": "Browse and Search",
+      "level": "service",
+      "parentId": "storefront",
+      "summary": "Category pages, a search box and size and color filters.",
+      "explanation": "This is how shoppers find what they want. They can open a category, type a product name, or narrow the results to their size and favorite color.",
+      "sourceQuote": "browse products by category, search by name, and filter by size and color",
+      "createdBy": "features"
+    },
+    {
+      "id": "product-page",
+      "label": "Product Page",
+      "level": "service",
+      "parentId": "storefront",
+      "summary": "Photos, description, price and sizes for one product.",
+      "explanation": "Each product gets its own page with everything a shopper needs to decide. Sizes that are out of stock are shown as unavailable so people can't order them.",
+      "sourceQuote": "Each product page shows photos, a description, the price and the sizes in stock",
+      "createdBy": "features"
+    },
+    {
+      "id": "shopping-cart",
+      "label": "Shopping Cart",
+      "level": "service",
+      "parentId": "storefront",
+      "summary": "Holds the items a shopper wants to buy.",
+      "explanation": "The cart remembers what the shopper picked while they keep browsing. They can change sizes, change amounts or remove items before checking out.",
+      "sourceQuote": "Shoppers add items to a shopping cart",
+      "createdBy": "features"
+    },
+    {
+      "id": "checkout-page",
+      "label": "Checkout",
+      "level": "service",
+      "parentId": "storefront",
+      "summary": "Collects the shipping address and card details.",
+      "explanation": "Checkout is the final step where the shopper pays. It asks for a shipping address and card details, then shows a confirmation once the payment goes through.",
+      "sourceQuote": "check out with a credit card through Stripe",
+      "createdBy": "features"
+    },
+    {
+      "id": "my-account",
+      "label": "My Account",
+      "level": "service",
+      "parentId": "storefront",
+      "summary": "Order history and saved address for signed-in customers.",
+      "explanation": "Customers who sign up get a page that lists their past orders. They can also save a shipping address so the next checkout is faster.",
+      "sourceQuote": "see their order history and save their shipping address",
+      "createdBy": "features"
+    },
+    {
+      "id": "products-api",
+      "label": "Products API",
+      "level": "service",
+      "parentId": "backend",
+      "summary": "Sends product lists, details and stock to the storefront.",
+      "explanation": "An API is a set of addresses other programs can call to get or change data. The storefront calls this one to list, search and filter products, and the dashboard calls it to add and edit them.",
+      "sourceQuote": "browse products by category, search by name",
+      "createdBy": "features"
+    },
+    {
+      "id": "checkout-api",
+      "label": "Checkout API",
+      "level": "service",
+      "parentId": "backend",
+      "summary": "Checks the cart, then asks Stripe to charge the card.",
+      "explanation": "Prices are always worked out again on the server, so nobody can change them in their browser. The API then asks Stripe to take the payment and creates the order once it succeeds.",
+      "sourceQuote": "check out with a credit card through Stripe",
+      "createdBy": "features"
+    },
+    {
+      "id": "orders-api",
+      "label": "Orders API",
+      "level": "service",
+      "parentId": "backend",
+      "summary": "Saves orders and lets the owner mark them as shipped.",
+      "explanation": "Every finished checkout becomes an order here. Customers use it to see their order history, and the owner uses it to mark orders as shipped.",
+      "sourceQuote": "mark orders as shipped",
+      "createdBy": "features"
+    },
+    {
+      "id": "stock-alerts",
+      "label": "Low Stock Alerts",
+      "level": "service",
+      "parentId": "backend",
+      "summary": "Warns the owner when an item drops below 5 in stock.",
+      "explanation": "After each sale, the backend checks how many of that item are left. If the number drops below 5, it emails the owner so they can make more before it sells out.",
+      "sourceQuote": "When stock for an item drops below 5, the owner should get an alert",
+      "createdBy": "features"
+    },
+    {
+      "id": "photo-upload-api",
+      "label": "Photo Upload API",
+      "level": "service",
+      "parentId": "backend",
+      "summary": "Lets the dashboard send product photos to Amazon S3.",
+      "explanation": "Photos are too big to keep in the database, so they go to file storage instead. This API gives the dashboard a safe, short-lived permission to upload a photo straight to S3.",
+      "sourceQuote": "upload photos",
+      "createdBy": "features"
+    },
+    {
+      "id": "product-manager",
+      "label": "Product Manager",
+      "level": "service",
+      "parentId": "admin",
+      "summary": "Add and edit products and their photos.",
+      "explanation": "This is where the owner creates new products and changes names, prices and descriptions. They can also upload or replace photos without touching any code.",
+      "sourceQuote": "add and edit products, upload photos",
+      "createdBy": "features"
+    },
+    {
+      "id": "stock-manager",
+      "label": "Stock Manager",
+      "level": "service",
+      "parentId": "admin",
+      "summary": "Update how many of each size and color are left.",
+      "explanation": "The owner updates stock here when new items are made. The storefront then shows the right sizes as available.",
+      "sourceQuote": "update stock levels",
+      "createdBy": "features"
+    },
+    {
+      "id": "order-manager",
+      "label": "Order Manager",
+      "level": "service",
+      "parentId": "admin",
+      "summary": "See new orders and mark them as shipped.",
+      "explanation": "This page lists orders waiting to be packed. When the owner sends a parcel, they mark it as shipped so the customer's order history stays up to date.",
+      "sourceQuote": "mark orders as shipped",
+      "createdBy": "features"
+    },
+    {
+      "id": "products-table",
+      "label": "Products Table",
+      "level": "service",
+      "parentId": "database",
+      "summary": "One row per product, with price, sizes, colors and stock.",
+      "explanation": "A table is like a spreadsheet inside the database. Each row here is one product, and it stores the web address of each photo rather than the photo itself.",
+      "sourceQuote": "Products, orders and customers are stored in PostgreSQL",
+      "createdBy": "features"
+    },
+    {
+      "id": "orders-table",
+      "label": "Orders Table",
+      "level": "service",
+      "parentId": "database",
+      "summary": "One row per order, with items, total and shipping status.",
+      "explanation": "Each row records what was bought, what it cost, where it goes and whether it has shipped. Guest orders are saved here too, just without a customer account attached.",
+      "sourceQuote": "Products, orders and customers are stored in PostgreSQL",
+      "createdBy": "features"
+    },
+    {
+      "id": "customers-table",
+      "label": "Customers Table",
+      "level": "service",
+      "parentId": "database",
+      "summary": "One row per customer account, with a saved address.",
+      "explanation": "This table stores each customer's email, a scrambled (hashed) password and their saved shipping address. Orders point back here to build each customer's order history.",
+      "sourceQuote": "Products, orders and customers are stored in PostgreSQL",
+      "createdBy": "features"
+    },
+    {
+      "id": "sign-in",
+      "label": "Sign Up and Sign In",
+      "level": "service",
+      "parentId": "accounts",
+      "summary": "Lets customers create an account or log in.",
+      "explanation": "Customers sign up to unlock their order history and a saved address. Signing up is optional, so it should never get in the way of buying.",
+      "sourceQuote": "customers who sign up",
+      "createdBy": "features"
+    },
+    {
+      "id": "guest-checkout",
+      "label": "Guest Checkout",
+      "level": "service",
+      "parentId": "accounts",
+      "summary": "Buy without an account, using only an email address.",
+      "explanation": "Many shoppers don't want to make an account for one purchase. Guests just give an email so they can still receive their order confirmation.",
+      "sourceQuote": "Guests can check out without an account",
+      "createdBy": "features"
+    },
+    {
+      "id": "admin-access",
+      "label": "Owner Access",
+      "level": "service",
+      "parentId": "accounts",
+      "summary": "Makes sure only the owner can open the dashboard.",
+      "explanation": "The dashboard can change prices and orders, so it must be locked to the owner. This is a suggestion: the plan doesn't say how the owner logs in, but the dashboard needs protecting.",
+      "createdBy": "features"
+    },
+    {
+      "id": "stripe-payments",
+      "label": "Card Payments",
+      "level": "service",
+      "parentId": "outside-services",
+      "summary": "Stripe takes card payments so the store never holds card numbers.",
+      "explanation": "Stripe is a payment company that handles credit cards safely. Card numbers go straight to Stripe, so the store doesn't have to protect them itself.",
+      "sourceQuote": "check out with a credit card through Stripe",
+      "createdBy": "features"
+    },
+    {
+      "id": "photo-storage",
+      "label": "Photo Storage",
+      "level": "service",
+      "parentId": "outside-services",
+      "summary": "Amazon S3 keeps all product photos.",
+      "explanation": "Amazon S3 is a service for storing files like images in the cloud. It can hold as many photos as the store needs and serve them quickly to shoppers.",
+      "sourceQuote": "Product photos are stored in Amazon S3",
+      "createdBy": "features"
+    },
+    {
+      "id": "email-delivery",
+      "label": "Email Delivery",
+      "level": "service",
+      "parentId": "outside-services",
+      "summary": "SendGrid sends order confirmations and stock alerts.",
+      "explanation": "SendGrid is a service that sends emails for apps and helps them reach the inbox instead of spam. The store uses it for order confirmations to customers and low stock alerts to the owner.",
+      "sourceQuote": "We will use SendGrid to send emails",
+      "createdBy": "features"
+    },
+    {
+      "id": "nextjs-browse",
+      "label": "Next.js",
+      "level": "tool",
+      "parentId": "product-browsing",
+      "summary": "Builds the category and search pages.",
+      "explanation": "Next.js is a framework built on React, a popular library for building pages from reusable pieces. It can prepare category pages ahead of time so they open almost instantly.",
+      "sourceQuote": "built with Next.js",
+      "createdBy": "tech"
+    },
+    {
+      "id": "tailwind-browse",
+      "label": "Tailwind CSS",
+      "level": "tool",
+      "parentId": "product-browsing",
+      "summary": "Styles the product grid with ready-made classes.",
+      "explanation": "Tailwind CSS is a styling tool where you add short class names straight into your markup. It makes it quick to build a product grid that looks good on phones and laptops.",
+      "sourceQuote": "Next.js and Tailwind CSS",
+      "createdBy": "tech"
+    },
+    {
+      "id": "search-filters",
+      "label": "Search and Filters",
+      "level": "tool",
+      "parentId": "product-browsing",
+      "summary": "Narrows products by name, size and color.",
+      "explanation": "Filters keep only the products that match what the shopper picked. The choices are saved in the page address, so a filtered page can be shared or bookmarked.",
+      "sourceQuote": "filter by size and color",
+      "createdBy": "tech"
+    },
+    {
+      "id": "nextjs-product",
+      "label": "Next.js",
+      "level": "tool",
+      "parentId": "product-page",
+      "summary": "Builds each product page.",
+      "explanation": "Next.js can create one page per product from the products table. Pages made ahead of time load fast and are easier for search engines to find.",
+      "sourceQuote": "built with Next.js",
+      "createdBy": "tech"
+    },
+    {
+      "id": "image-optimization",
+      "label": "Image Optimization",
+      "level": "tool",
+      "parentId": "product-page",
+      "summary": "Shrinks photos so pages load fast on phones.",
+      "explanation": "Next.js can resize photos to fit the screen and send smaller files to phones. That matters here because most customers shop on their phones.",
+      "sourceQuote": "The site needs to load fast on mobile",
+      "createdBy": "tech"
+    },
+    {
+      "id": "react-cart",
+      "label": "React State",
+      "level": "tool",
+      "parentId": "shopping-cart",
+      "summary": "Keeps the cart up to date as items are added.",
+      "explanation": "State is the data a page remembers while you use it. React updates the cart count and total on screen the moment something changes.",
+      "sourceQuote": "Shoppers add items to a shopping cart",
+      "createdBy": "tech"
+    },
+    {
+      "id": "local-storage-cart",
+      "label": "Browser Storage",
+      "level": "tool",
+      "parentId": "shopping-cart",
+      "summary": "Keeps the cart if the shopper closes the tab.",
+      "explanation": "Browser storage saves small amounts of data on the shopper's device. This is a suggestion: it lets guests come back later and find their cart still full.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "stripe-elements",
+      "label": "Stripe Payment Form",
+      "level": "tool",
+      "parentId": "checkout-page",
+      "summary": "Stripe's ready-made, secure card form.",
+      "explanation": "Stripe provides a card form that sends details directly to Stripe. The store's own servers never see the full card number, which keeps the store safe.",
+      "sourceQuote": "through Stripe",
+      "createdBy": "tech"
+    },
+    {
+      "id": "nextjs-checkout",
+      "label": "Next.js",
+      "level": "tool",
+      "parentId": "checkout-page",
+      "summary": "Builds the address and confirmation steps.",
+      "explanation": "The checkout steps are normal Next.js pages that send the cart to the Checkout API. They show a friendly message if the payment fails.",
+      "sourceQuote": "built with Next.js",
+      "createdBy": "tech"
+    },
+    {
+      "id": "nextjs-account",
+      "label": "Next.js",
+      "level": "tool",
+      "parentId": "my-account",
+      "summary": "Builds the order history and address pages.",
+      "explanation": "These pages are only shown to signed-in customers. They load the customer's orders from the Orders API when opened.",
+      "sourceQuote": "built with Next.js",
+      "createdBy": "tech"
+    },
+    {
+      "id": "node-products",
+      "label": "Node.js API Routes",
+      "level": "tool",
+      "parentId": "products-api",
+      "summary": "Server code that answers product requests.",
+      "explanation": "Node.js lets JavaScript run on a server, and API routes are files that each handle one address. The products route reads from the database and returns clean product data.",
+      "sourceQuote": "the backend will be Node.js API routes",
+      "createdBy": "tech"
+    },
+    {
+      "id": "node-checkout",
+      "label": "Node.js API Routes",
+      "level": "tool",
+      "parentId": "checkout-api",
+      "summary": "Server code that runs the checkout steps.",
+      "explanation": "This route checks the cart against real prices and stock before any money moves. It then talks to Stripe and saves the order.",
+      "sourceQuote": "Node.js API routes",
+      "createdBy": "tech"
+    },
+    {
+      "id": "stripe-sdk",
+      "label": "Stripe Library",
+      "level": "tool",
+      "parentId": "checkout-api",
+      "summary": "Code from Stripe for creating payments on the server.",
+      "explanation": "A library is ready-made code you add to your project. Stripe's library lets the server create a payment with a few lines instead of building it from scratch.",
+      "sourceQuote": "through Stripe",
+      "createdBy": "tech"
+    },
+    {
+      "id": "stripe-webhooks",
+      "label": "Stripe Webhooks",
+      "level": "tool",
+      "parentId": "checkout-api",
+      "summary": "Stripe tells the server when a payment really succeeded.",
+      "explanation": "A webhook is a message one service sends to another when something happens. This is a suggestion: it is the reliable way to know a payment went through, even if the shopper closes the page.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "node-orders",
+      "label": "Node.js API Routes",
+      "level": "tool",
+      "parentId": "orders-api",
+      "summary": "Server code that saves and updates orders.",
+      "explanation": "These routes save new orders and change their status to shipped. They also check that customers can only see their own orders.",
+      "sourceQuote": "Node.js API routes",
+      "createdBy": "tech"
+    },
+    {
+      "id": "order-confirmation",
+      "label": "Order Confirmation Email",
+      "level": "tool",
+      "parentId": "orders-api",
+      "summary": "Sends the customer a receipt after they pay.",
+      "explanation": "Once an order is saved, the backend asks SendGrid to email the customer a summary. Guests get it at the email they gave during checkout.",
+      "sourceQuote": "the customer gets an order confirmation email",
+      "createdBy": "tech"
+    },
+    {
+      "id": "stock-check",
+      "label": "Stock Check",
+      "level": "tool",
+      "parentId": "stock-alerts",
+      "summary": "Compares what's left against the limit of 5.",
+      "explanation": "After each order, this small piece of code looks at the stock of every item sold. If any falls below 5, it triggers an alert.",
+      "sourceQuote": "drops below 5",
+      "createdBy": "tech"
+    },
+    {
+      "id": "sendgrid-stock-alert",
+      "label": "SendGrid",
+      "level": "tool",
+      "parentId": "stock-alerts",
+      "summary": "Sends the low stock email to the owner.",
+      "explanation": "The alert goes out through the same SendGrid account as the order emails. The owner gets the product name, the size and how many are left.",
+      "sourceQuote": "We will use SendGrid to send emails",
+      "createdBy": "tech"
+    },
+    {
+      "id": "presigned-urls",
+      "label": "Presigned Upload Links",
+      "level": "tool",
+      "parentId": "photo-upload-api",
+      "summary": "Short-lived links that allow one photo upload to S3.",
+      "explanation": "A presigned link is a web address that grants permission to upload one file for a few minutes. This is a suggestion: it keeps big photo files off the server and the storage keys secret.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "nextjs-admin-products",
+      "label": "Next.js",
+      "level": "tool",
+      "parentId": "product-manager",
+      "summary": "Builds the product forms in the dashboard.",
+      "explanation": "The dashboard is part of the same Next.js app but sits behind the owner login. Forms here send new and edited products to the Products API.",
+      "sourceQuote": "built with Next.js",
+      "createdBy": "tech"
+    },
+    {
+      "id": "photo-uploader",
+      "label": "Photo Uploader",
+      "level": "tool",
+      "parentId": "product-manager",
+      "summary": "Drag-and-drop photo uploads with a preview.",
+      "explanation": "The owner drops photos onto the page and sees a preview before saving. Each photo is sent to S3, and its address is saved with the product.",
+      "sourceQuote": "upload photos",
+      "createdBy": "tech"
+    },
+    {
+      "id": "nextjs-admin-stock",
+      "label": "Next.js",
+      "level": "tool",
+      "parentId": "stock-manager",
+      "summary": "Builds the stock table in the dashboard.",
+      "explanation": "This page shows every product with a number box for each size. The owner changes the numbers and saves them in one go.",
+      "sourceQuote": "built with Next.js",
+      "createdBy": "tech"
+    },
+    {
+      "id": "nextjs-admin-orders",
+      "label": "Next.js",
+      "level": "tool",
+      "parentId": "order-manager",
+      "summary": "Builds the order list in the dashboard.",
+      "explanation": "Orders are listed newest first, with unshipped orders at the top. A single button marks an order as shipped.",
+      "sourceQuote": "built with Next.js",
+      "createdBy": "tech"
+    },
+    {
+      "id": "postgres-products",
+      "label": "PostgreSQL",
+      "level": "tool",
+      "parentId": "products-table",
+      "summary": "The database system that holds the products table.",
+      "explanation": "PostgreSQL is a free, widely used database. It stores data in tables and answers questions about it using a language called SQL.",
+      "sourceQuote": "stored in PostgreSQL",
+      "createdBy": "tech"
+    },
+    {
+      "id": "search-index",
+      "label": "Search Index",
+      "level": "tool",
+      "parentId": "products-table",
+      "summary": "Speeds up searching products by name.",
+      "explanation": "An index is like the index at the back of a book: it helps the database find matches without reading every row. This is a suggestion: it keeps search fast as the catalog grows.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "postgres-orders",
+      "label": "PostgreSQL",
+      "level": "tool",
+      "parentId": "orders-table",
+      "summary": "The database system that holds the orders table.",
+      "explanation": "Orders live in the same PostgreSQL database as products. That lets one query show an order together with the products in it.",
+      "sourceQuote": "stored in PostgreSQL",
+      "createdBy": "tech"
+    },
+    {
+      "id": "postgres-customers",
+      "label": "PostgreSQL",
+      "level": "tool",
+      "parentId": "customers-table",
+      "summary": "The database system that holds the customers table.",
+      "explanation": "Customer accounts sit in the same database as their orders. Each order row points to its customer here, unless it was a guest order.",
+      "sourceQuote": "stored in PostgreSQL",
+      "createdBy": "tech"
+    },
+    {
+      "id": "email-password",
+      "label": "Email and Password",
+      "level": "tool",
+      "parentId": "sign-in",
+      "summary": "Customers sign in with an email address and a password.",
+      "explanation": "This is the simplest way to sign in. The customer picks a password when signing up and types it again to log in.",
+      "sourceQuote": "customers who sign up",
+      "createdBy": "tech"
+    },
+    {
+      "id": "password-hashing",
+      "label": "Password Hashing",
+      "level": "tool",
+      "parentId": "sign-in",
+      "summary": "Scrambles passwords so they are never stored as plain text.",
+      "explanation": "Hashing turns a password into a scrambled code that can be checked but not reversed. This is a suggestion: the plan doesn't mention it, but every app with passwords needs it.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "session-cookies",
+      "label": "Session Cookies",
+      "level": "tool",
+      "parentId": "sign-in",
+      "summary": "A small token the browser keeps to prove who the user is.",
+      "explanation": "After sign-in, the server gives the browser a cookie, a small piece of data it sends back with every request. This is a suggestion: the plan doesn't say how customers stay signed in.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "guest-email",
+      "label": "Guest Email",
+      "level": "tool",
+      "parentId": "guest-checkout",
+      "summary": "Asks guests for an email to send their confirmation to.",
+      "explanation": "Guests skip sign-up but still type an email at checkout. The order is saved with that email so the confirmation can reach them.",
+      "sourceQuote": "Guests can check out without an account",
+      "createdBy": "tech"
+    },
+    {
+      "id": "admin-role",
+      "label": "Owner Role",
+      "level": "tool",
+      "parentId": "admin-access",
+      "summary": "Marks the owner's account as allowed into the dashboard.",
+      "explanation": "A role is a label on an account that unlocks extra pages. This is a suggestion: every dashboard page and admin route should check for it.",
+      "createdBy": "tech"
+    },
+    {
+      "id": "stripe",
+      "label": "Stripe",
+      "level": "tool",
+      "parentId": "stripe-payments",
+      "summary": "The payment company that charges cards.",
+      "explanation": "Stripe moves the money from the customer's card to the owner's bank. It also handles card security rules, so the store doesn't have to.",
+      "sourceQuote": "through Stripe",
+      "createdBy": "tech"
+    },
+    {
+      "id": "amazon-s3",
+      "label": "Amazon S3",
+      "level": "tool",
+      "parentId": "photo-storage",
+      "summary": "AWS file storage for product photos.",
+      "explanation": "S3 stores files in containers called buckets. Each product photo gets its own web address that the storefront can show.",
+      "sourceQuote": "Product photos are stored in Amazon S3",
+      "createdBy": "tech"
+    },
+    {
+      "id": "sendgrid",
+      "label": "SendGrid",
+      "level": "tool",
+      "parentId": "email-delivery",
+      "summary": "The email service that delivers the store's emails.",
+      "explanation": "SendGrid takes a message from the backend and delivers it to the customer's or owner's inbox. It also reports if an email bounced.",
+      "sourceQuote": "We will use SendGrid to send emails",
+      "createdBy": "tech"
+    },
+    {
+      "id": "email-templates",
+      "label": "Email Templates",
+      "level": "tool",
+      "parentId": "email-delivery",
+      "summary": "Reusable designs for confirmation and alert emails.",
+      "explanation": "A template is an email design with blanks for names, items and totals. This is a suggestion: it keeps every email on brand without writing each one by hand.",
+      "createdBy": "tech"
+    }
+  ],
+  "edges": [
+    { "id": "storefront-to-backend", "source": "storefront", "target": "backend", "label": "Asks for products and places orders" },
+    { "id": "admin-to-backend", "source": "admin", "target": "backend", "label": "Edits products and orders" },
+    { "id": "backend-to-database", "source": "backend", "target": "database", "label": "Reads and saves data" },
+    { "id": "storefront-to-accounts", "source": "storefront", "target": "accounts", "label": "Signs customers in" },
+    { "id": "admin-to-accounts", "source": "admin", "target": "accounts", "label": "Checks it's the owner" },
+    { "id": "accounts-to-database", "source": "accounts", "target": "database", "label": "Stores accounts" },
+    { "id": "backend-to-outside-services", "source": "backend", "target": "outside-services", "label": "Payments, photos and emails" },
+    { "id": "storefront-to-outside-services", "source": "storefront", "target": "outside-services", "label": "Loads photos, sends card details" },
+    { "id": "product-browsing-to-products-api", "source": "product-browsing", "target": "products-api", "label": "Asks for matching products" },
+    { "id": "product-page-to-products-api", "source": "product-page", "target": "products-api", "label": "Asks for one product" },
+    { "id": "product-page-to-shopping-cart", "source": "product-page", "target": "shopping-cart", "label": "Adds an item" },
+    { "id": "shopping-cart-to-checkout-page", "source": "shopping-cart", "target": "checkout-page", "label": "Sends the cart" },
+    { "id": "checkout-page-to-checkout-api", "source": "checkout-page", "target": "checkout-api", "label": "Sends cart and address" },
+    { "id": "checkout-page-to-stripe-payments", "source": "checkout-page", "target": "stripe-payments", "label": "Sends card details" },
+    { "id": "checkout-api-to-stripe-payments", "source": "checkout-api", "target": "stripe-payments", "label": "Asks to charge the card" },
+    { "id": "checkout-api-to-orders-api", "source": "checkout-api", "target": "orders-api", "label": "Creates the order" },
+    { "id": "my-account-to-orders-api", "source": "my-account", "target": "orders-api", "label": "Asks for past orders" },
+    { "id": "my-account-to-sign-in", "source": "my-account", "target": "sign-in", "label": "Checks who is asking" },
+    { "id": "guest-checkout-to-checkout-page", "source": "guest-checkout", "target": "checkout-page", "label": "Gives an email" },
+    { "id": "orders-api-to-orders-table", "source": "orders-api", "target": "orders-table", "label": "Saves orders" },
+    { "id": "orders-api-to-email-delivery", "source": "orders-api", "target": "email-delivery", "label": "Sends confirmation" },
+    { "id": "orders-api-to-stock-alerts", "source": "orders-api", "target": "stock-alerts", "label": "Reports items sold" },
+    { "id": "stock-alerts-to-products-table", "source": "stock-alerts", "target": "products-table", "label": "Reads stock levels" },
+    { "id": "stock-alerts-to-email-delivery", "source": "stock-alerts", "target": "email-delivery", "label": "Sends low stock alert" },
+    { "id": "products-api-to-products-table", "source": "products-api", "target": "products-table", "label": "Reads and saves products" },
+    { "id": "product-manager-to-products-api", "source": "product-manager", "target": "products-api", "label": "Saves product changes" },
+    { "id": "product-manager-to-photo-upload-api", "source": "product-manager", "target": "photo-upload-api", "label": "Asks to upload a photo" },
+    { "id": "photo-upload-api-to-photo-storage", "source": "photo-upload-api", "target": "photo-storage", "label": "Stores the photo" },
+    { "id": "stock-manager-to-products-api", "source": "stock-manager", "target": "products-api", "label": "Updates stock" },
+    { "id": "order-manager-to-orders-api", "source": "order-manager", "target": "orders-api", "label": "Marks orders shipped" },
+    { "id": "admin-access-to-product-manager", "source": "admin-access", "target": "product-manager", "label": "Lets only the owner in" },
+    { "id": "sign-in-to-customers-table", "source": "sign-in", "target": "customers-table", "label": "Creates and checks accounts" },
+    { "id": "photo-storage-to-product-page", "source": "photo-storage", "target": "product-page", "label": "Serves product photos" }
+  ]
+}
