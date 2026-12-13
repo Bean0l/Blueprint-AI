@@ -227,7 +227,7 @@
       "level": "service",
       "parentId": "database",
       "summary": "One row per customer account, with a saved address.",
-      "explanation": "This table stores each customer's email, a scrambled (hashed) password and their saved shipping address. Orders point back here to build each customer's order history.",
+      "explanation": "This table stores each customer's account details and their saved shipping address. Orders point back here to build each customer's order history.",
       "sourceQuote": "Products, orders and customers are stored in PostgreSQL",
       "createdBy": "features"
     },
@@ -336,8 +336,7 @@
       "level": "tool",
       "parentId": "product-page",
       "summary": "Shrinks photos so pages load fast on phones.",
-      "explanation": "Next.js can resize photos to fit the screen and send smaller files to phones. That matters here because most customers shop on their phones.",
-      "sourceQuote": "The site needs to load fast on mobile",
+      "explanation": "Next.js can resize photos to fit the screen and send smaller files to phones. This is a suggestion: the plan asks for fast mobile pages, and big photos are usually what slows them down.",
       "createdBy": "tech"
     },
     {
@@ -492,8 +491,8 @@
       "label": "Photo Uploader",
       "level": "tool",
       "parentId": "product-manager",
-      "summary": "Drag-and-drop photo uploads with a preview.",
-      "explanation": "The owner drops photos onto the page and sees a preview before saving. Each photo is sent to S3, and its address is saved with the product.",
+      "summary": "Lets the owner add photos to a product.",
+      "explanation": "The owner picks photos from their computer and attaches them to a product. Each photo is sent to S3, and its address is saved with the product.",
       "sourceQuote": "upload photos",
       "createdBy": "tech"
     },
@@ -562,8 +561,7 @@
       "level": "tool",
       "parentId": "sign-in",
       "summary": "Customers sign in with an email address and a password.",
-      "explanation": "This is the simplest way to sign in. The customer picks a password when signing up and types it again to log in.",
-      "sourceQuote": "customers who sign up",
+      "explanation": "The customer picks a password when signing up and types it again to log in. This is a suggestion: the plan doesn't say how customers sign in, and email and password is the simplest option.",
       "createdBy": "tech"
     },
     {
