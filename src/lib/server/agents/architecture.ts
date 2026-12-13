@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   ColorSchema,
-  IdSchema,
   MAP_LIMITS,
   MapNodeSchema,
   ProjectInfoSchema,
@@ -10,7 +9,16 @@ import {
   type ProjectInfo,
 } from "@/lib/map-schema";
 import { callAgent, type ConverseFn, type TokenUsage } from "@/lib/server/bedrock";
-import { NotAPlanSchema, SHARED_RULES, formatPlan, notAPlanError, verifiedQuote } from "@/lib/server/agents/shared";
+import {
+  EdgeDraftSchema,
+  NotAPlanSchema,
+  SHARED_RULES,
+  buildEdges,
+  checkEdges,
+  formatPlan,
+  notAPlanError,
+  verifiedQuote,
+} from "@/lib/server/agents/shared";
 
 /*
  * Architecture agent: reads the plan and finds the project's main parts (domains)
@@ -28,18 +36,12 @@ const DomainDraftSchema = MapNodeSchema.pick({
   sourceQuote: true,
 }).extend({ color: ColorSchema });
 
-const DomainEdgeDraftSchema = z.object({
-  source: IdSchema,
-  target: IdSchema,
-  label: z.string().min(1).max(40).optional(),
-});
-
 const ArchitectureDraftSchema = z
   .object({
     kind: z.literal("map"),
     project: ProjectInfoSchema.extend({ name: z.string().min(1).max(60), summary: z.string().min(1).max(300) }),
     domains: z.array(DomainDraftSchema).min(MIN_DOMAINS).max(MAX_DOMAINS),
-    edges: z.array(DomainEdgeDraftSchema),
+    edges: z.array(EdgeDraftSchema),
   })
   .superRefine((draft, ctx) => {
     const ids = new Set<string>();
@@ -59,26 +61,7 @@ const ArchitectureDraftSchema = z
       colors.add(domain.color);
     });
 
-    const pairs = new Set<string>();
-    draft.edges.forEach((edge, i) => {
-      for (const end of ["source", "target"] as const) {
-        if (!ids.has(edge[end])) {
-          ctx.addIssue({
-            code: "custom",
-            path: ["edges", i, end],
-            message: `"${edge[end]}" is not one of your domain ids.`,
-          });
-        }
-      }
-      if (edge.source === edge.target) {
-        ctx.addIssue({ code: "custom", path: ["edges", i], message: "An edge cannot connect a domain to itself." });
-      }
-      const pair = `${edge.source}->${edge.target}`;
-      if (pairs.has(pair)) {
-        ctx.addIssue({ code: "custom", path: ["edges", i], message: `Duplicate edge ${pair}.` });
-      }
-      pairs.add(pair);
-    });
+    checkEdges(draft.edges, ids, "domain", ctx);
   });
 
 export const ArchitectureReplySchema = z.discriminatedUnion("kind", [ArchitectureDraftSchema, NotAPlanSchema]);
@@ -98,6 +81,7 @@ Prefer: frontend blue, backend green, database orange, accounts and sign-in purp
 
 Edges: connect domains that talk to each other. Point each edge from the part that starts the request to the part that answers (Frontend -> Backend).
 The label says in a few words what flows along the line, like "Asks for weather". Every domain should have at least one edge.
+Draw at most one edge between the same two parts in the same direction. If several things flow, sum them up in one label.
 
 Also write a project name (use the given title if there is one) and a one or two sentence summary of the whole project.
 
@@ -166,19 +150,10 @@ export async function runArchitectureAgent(input: ArchitectureInput): Promise<Ar
     createdBy: "architecture",
   }));
 
-  const edgeIds = new Set<string>();
-  const edges: MapEdge[] = data.edges.map((edge) => {
-    // Ids like "a-to-b-to-c" can repeat for different pairs, so add a number if needed.
-    let id = `${edge.source}-to-${edge.target}`;
-    for (let n = 2; edgeIds.has(id); n++) id = `${edge.source}-to-${edge.target}-${n}`;
-    edgeIds.add(id);
-    return { id, source: edge.source, target: edge.target, label: edge.label };
-  });
-
   return {
     project: { name: title ?? data.project.name, summary: data.project.summary },
     nodes,
-    edges,
+    edges: buildEdges(data.edges),
     usage,
   };
 }

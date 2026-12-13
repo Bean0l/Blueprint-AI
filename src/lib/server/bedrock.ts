@@ -134,6 +134,7 @@ export async function callAgent<T>(options: CallAgentOptions<T>): Promise<CallAg
       }
     }
 
+    console.log(JSON.stringify({ event: "bedrock_invalid_reply", agent: name, attempt, problem: lastProblem.slice(0, 1000) }));
     messages.push({ role: "assistant", content: [{ text: reply || "(empty reply)" }] });
     messages.push({ role: "user", content: [{ text: retryNote }] });
   }
