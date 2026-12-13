@@ -11,6 +11,7 @@
     "check-examples": "vitest run tests/examples.test.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1189.0",
     "@base-ui/react": "^1.9.0",
     "@xyflow/react": "^13.1.0",
     "class-variance-authority": "^0.7.1",
