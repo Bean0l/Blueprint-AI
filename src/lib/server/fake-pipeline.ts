@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import weatherApp from "../../../public/examples/weather-app.json";
-import { ProjectMapSchema, type Level, type MapEdge, type NodeCreator } from "@/lib/map-schema";
+import { ProjectMapSchema, type Level, type MapEdge, type NodeCreator, type ProjectMap } from "@/lib/map-schema";
 import { AgentError } from "@/lib/server/agent-error";
 import { AGENT_TASKS } from "@/lib/server/agent-tasks";
 import type { SendEvent } from "@/lib/server/event-stream";
@@ -15,6 +15,8 @@ export interface FakePipelineOptions {
   stepMs?: number;
   /** Fail after this agent finishes, to test the error state. */
   failAfter?: NodeCreator;
+  /** Stores the map and returns its id, as the real pipeline does. */
+  save?: (map: ProjectMap) => Promise<string>;
 }
 
 const CREATORS: readonly NodeCreator[] = ["architecture", "features", "tech"];
@@ -37,7 +39,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 export async function runFakePipeline(send: SendEvent, signal: AbortSignal, options: FakePipelineOptions = {}) {
-  const { stepMs = 1200, failAfter } = options;
+  const { stepMs = 1200, failAfter, save } = options;
   const map = ProjectMapSchema.parse(weatherApp);
   const levelById = new Map(map.nodes.map((node) => [node.id, node.level]));
 
@@ -67,5 +69,6 @@ export async function runFakePipeline(send: SendEvent, signal: AbortSignal, opti
     }
   }
 
-  send({ type: "map_complete", projectId: `demo-${randomUUID()}`, map });
+  const projectId = save ? await save(map) : `demo-${randomUUID()}`;
+  send({ type: "map_complete", projectId, map });
 }
