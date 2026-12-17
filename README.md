@@ -15,6 +15,19 @@ npm run dev
 
 Then open http://localhost:3000.
 
+### Turning on the AI agents
+
+Without any settings, the dev server streams a built-in example map, so you can try the app
+without an AWS account. To generate real maps from your own plans, create `.env.local` with:
+
+```bash
+BEDROCK_REGION=us-east-1
+BEDROCK_MODEL_ID=us.amazon.nova-2-lite-v1:0
+```
+
+The agents run on Amazon Bedrock and use your local AWS credentials (for example from `aws login`).
+Your AWS account needs access to the model you choose.
+
 ## Scripts
 
 | Command | What it does |
