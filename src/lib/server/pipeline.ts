@@ -18,6 +18,8 @@ export interface PipelineInput {
   plan: string;
   title?: string;
   converse?: ConverseFn;
+  /** Stores the finished map and returns its id. Without it the id is a random one that isn't stored. */
+  save?: (map: ProjectMap) => Promise<string>;
 }
 
 export interface PipelineResult {
@@ -27,7 +29,7 @@ export interface PipelineResult {
 }
 
 export async function runPipeline(send: SendEvent, signal: AbortSignal, input: PipelineInput): Promise<PipelineResult> {
-  const { plan, title, converse } = input;
+  const { plan, title, converse, save } = input;
   const started = Date.now();
 
   // The manager's job is simple enough to be plain code: hand each specialist its task.
@@ -99,8 +101,18 @@ export async function runPipeline(send: SendEvent, signal: AbortSignal, input: P
     }),
   );
 
-  // Saving comes later; until then the id is not stored anywhere.
-  const projectId = randomUUID();
+  signal.throwIfAborted();
+  const projectId = save ? await saveMap(save, parsed.data) : randomUUID();
   send({ type: "map_complete", projectId, map: parsed.data });
   return { projectId, map: parsed.data, usage };
+}
+
+async function saveMap(save: (map: ProjectMap) => Promise<string>, map: ProjectMap): Promise<string> {
+  try {
+    return await save(map);
+  } catch (error) {
+    throw new AgentError("Your map was built, but we couldn't save it. Please try again.", true, {
+      cause: `saving the map failed: ${error instanceof Error ? error.message : String(error)}`,
+    });
+  }
 }
