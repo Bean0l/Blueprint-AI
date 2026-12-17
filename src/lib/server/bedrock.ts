@@ -80,6 +80,7 @@ export async function callAgent<T>(options: CallAgentOptions<T>): Promise<CallAg
   let lastProblem = "";
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    signal?.throwIfAborted();
     const started = Date.now();
     let response: ConverseCommandOutput;
     try {
