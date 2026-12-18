@@ -28,6 +28,17 @@ BEDROCK_MODEL_ID=us.amazon.nova-2-lite-v1:0
 The agents run on Amazon Bedrock and use your local AWS credentials (for example from `aws login`).
 Your AWS account needs access to the model you choose.
 
+### Turning on accounts and saved maps
+
+Sign-in and saved maps need the local backend. With Docker Desktop running and the AWS CLI installed:
+
+```bash
+aws amplifygen3 local run
+```
+
+This starts a local database and sign-in service, sets up the tables, then starts the app.
+Plain `npm run dev` still works without it, but maps aren't saved.
+
 ## Scripts
 
 | Command | What it does |

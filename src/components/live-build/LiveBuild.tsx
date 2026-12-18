@@ -31,7 +31,7 @@ export function LiveBuild({ phase, error, onRetry, onEditPlan }: LiveBuildProps)
             {phase === "done" && (
               <span className="inline-flex items-center gap-1.5 text-emerald-400">
                 <CircleCheck aria-hidden className="size-4" />
-                Done. This was a practice run, so the map isn&apos;t saved.
+                Done. Click any box to explore your map.
               </span>
             )}
           </p>

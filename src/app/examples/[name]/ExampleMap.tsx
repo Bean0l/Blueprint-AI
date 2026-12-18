@@ -59,7 +59,7 @@ export function ExampleMap({ name }: { name: string }) {
   }
 
   return (
-    <main className="h-dvh w-full">
+    <main className="h-[calc(100dvh-3.5rem)] w-full">
       <MapCanvas />
     </main>
   );

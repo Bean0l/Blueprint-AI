@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import { buildingProjectInfo, parseFailAt, shouldUseFakeStream } from "@/components/live-build/build-config";
 
 describe("shouldUseFakeStream", () => {
-  it("uses the fake stream when unset or true", () => {
-    expect(shouldUseFakeStream(undefined)).toBe(true);
-    expect(shouldUseFakeStream("")).toBe(true);
-    expect(shouldUseFakeStream("true")).toBe(true);
+  it("uses the real stream unless set to true", () => {
+    expect(shouldUseFakeStream(undefined)).toBe(false);
+    expect(shouldUseFakeStream("")).toBe(false);
+    expect(shouldUseFakeStream("false")).toBe(false);
   });
 
-  it("uses the real stream only when set to false", () => {
-    expect(shouldUseFakeStream("false")).toBe(false);
-    expect(shouldUseFakeStream(" FALSE ")).toBe(false);
+  it("uses the fake stream when set to true", () => {
+    expect(shouldUseFakeStream("true")).toBe(true);
+    expect(shouldUseFakeStream(" TRUE ")).toBe(true);
   });
 });
 

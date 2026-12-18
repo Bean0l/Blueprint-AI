@@ -9,7 +9,7 @@ const valid = { used: 2, limit: 5, resetsAt: "2026-12-21T05:00:00Z" };
 describe("fetchUsage", () => {
   it("returns usage for a valid response", async () => {
     const usage = await fetchUsage(async () => jsonResponse(valid));
-    expect(usage).toEqual(valid);
+    expect(usage).toEqual({ status: "ok", usage: valid });
   });
 
   it("calls /api/usage", async () => {
@@ -21,31 +21,31 @@ describe("fetchUsage", () => {
     expect(calledWith).toBe("/api/usage");
   });
 
-  it("returns null when the backend is not ready (501)", async () => {
-    const usage = await fetchUsage(async () => jsonResponse({ error: "This feature isn't available yet." }, 501));
-    expect(usage).toBeNull();
+  it("is unavailable when the backend is not set up (503)", async () => {
+    const usage = await fetchUsage(async () => jsonResponse({ error: "This feature isn't available yet." }, 503));
+    expect(usage).toEqual({ status: "unavailable" });
   });
 
-  it("returns null for other error statuses", async () => {
-    expect(await fetchUsage(async () => jsonResponse({ error: "Sign in" }, 401))).toBeNull();
-    expect(await fetchUsage(async () => jsonResponse({ error: "Oops" }, 500))).toBeNull();
+  it("tells signed out apart from other errors", async () => {
+    expect(await fetchUsage(async () => jsonResponse({ error: "Sign in" }, 401))).toEqual({ status: "signed-out" });
+    expect(await fetchUsage(async () => jsonResponse({ error: "Oops" }, 500))).toEqual({ status: "unavailable" });
   });
 
-  it("returns null when the request throws", async () => {
+  it("is unavailable when the request throws", async () => {
     expect(
       await fetchUsage(async () => {
         throw new TypeError("Failed to fetch");
       }),
-    ).toBeNull();
+    ).toEqual({ status: "unavailable" });
   });
 
-  it("returns null when the body does not match the schema", async () => {
-    expect(await fetchUsage(async () => jsonResponse({ used: "2", limit: 5 }))).toBeNull();
-    expect(await fetchUsage(async () => jsonResponse({ ...valid, resetsAt: "tomorrow" }))).toBeNull();
+  it("is unavailable when the body does not match the schema", async () => {
+    expect(await fetchUsage(async () => jsonResponse({ used: "2", limit: 5 }))).toEqual({ status: "unavailable" });
+    expect(await fetchUsage(async () => jsonResponse({ ...valid, resetsAt: "tomorrow" }))).toEqual({ status: "unavailable" });
   });
 
-  it("returns null when the body is not JSON", async () => {
-    expect(await fetchUsage(async () => new Response("<html>", { status: 200 }))).toBeNull();
+  it("is unavailable when the body is not JSON", async () => {
+    expect(await fetchUsage(async () => new Response("<html>", { status: 200 }))).toEqual({ status: "unavailable" });
   });
 });
 

@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { GenerateRequest } from "@/lib/map-schema";
 import { cn } from "@/lib/utils";
+import { usePlanDraftStore } from "@/store/plan-draft-store";
 import { getPlanStatus } from "./plan-status";
 
 const PLACEHOLDER = `Example:
@@ -23,8 +24,7 @@ type PlanFormProps = {
 };
 
 export function PlanForm({ onGenerate, disabled = false, disabledReason }: PlanFormProps) {
-  const [title, setTitle] = useState("");
-  const [plan, setPlan] = useState("");
+  const { title, plan, setTitle, setPlan } = usePlanDraftStore();
   const id = useId();
   const titleId = `${id}-title`;
   const planId = `${id}-plan`;

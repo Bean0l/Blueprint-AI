@@ -2,19 +2,19 @@ import { UsageSchema, type Usage } from "@/lib/map-schema";
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
-/**
- * Loads today's map usage. Returns null when the backend is not ready (501),
- * the request fails, or the response does not match the schema.
- * Never throws, so callers can simply hide the badge.
- */
-export async function fetchUsage(fetchImpl: FetchLike = fetch, signal?: AbortSignal): Promise<Usage | null> {
+/** "unavailable" means saving and sign-in are off (plain `npm run dev`) or the request failed. */
+export type UsageResult = { status: "ok"; usage: Usage } | { status: "signed-out" } | { status: "unavailable" };
+
+/** Loads today's map usage. Never throws. */
+export async function fetchUsage(fetchImpl: FetchLike = fetch, signal?: AbortSignal): Promise<UsageResult> {
   try {
     const response = await fetchImpl("/api/usage", { signal, cache: "no-store" });
-    if (!response.ok) return null;
+    if (response.status === 401) return { status: "signed-out" };
+    if (!response.ok) return { status: "unavailable" };
     const parsed = UsageSchema.safeParse(await response.json());
-    return parsed.success ? parsed.data : null;
+    return parsed.success ? { status: "ok", usage: parsed.data } : { status: "unavailable" };
   } catch {
-    return null;
+    return { status: "unavailable" };
   }
 }
 

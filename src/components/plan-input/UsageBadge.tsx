@@ -3,7 +3,7 @@ import { formatResetTime, isLimitReached, usageLabel } from "@/lib/usage";
 import { cn } from "@/lib/utils";
 
 type UsageBadgeProps = {
-  /** null hides the badge (backend not ready, request failed, or still loading). */
+  /** null hides the badge (signed out, request failed, or still loading). */
   usage: Usage | null;
 };
 

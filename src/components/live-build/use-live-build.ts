@@ -8,6 +8,7 @@ import { fakeBuildStream } from "@/lib/fake-stream";
 import type { GenerateRequest } from "@/lib/map-schema";
 import { readBuildStream, type BuildStreamReader } from "@/lib/stream";
 import { useMapStore } from "@/store/map-store";
+import { usePlanDraftStore } from "@/store/plan-draft-store";
 import { buildingProjectInfo, parseFailAt, shouldUseFakeStream } from "./build-config";
 
 // Written out in full so Next.js inlines it at build time.
@@ -18,13 +19,15 @@ export type BuildPhase = "idle" | "building" | "done" | "error";
 type Options = {
   /** Called when a build starts and when it ends, for example to refresh the usage badge. */
   onBuildChange?: () => void;
+  /** Whether finished maps are saved. If so, a finished build opens the saved map's page. */
+  mapsAreSaved: boolean;
 };
 
 /**
  * Runs one live build at a time: resets the map, streams the agents' work into the store,
  * opens each new level as it arrives, and stops the stream when the page goes away.
  */
-export function useLiveBuild({ onBuildChange }: Options = {}) {
+export function useLiveBuild({ onBuildChange, mapsAreSaved }: Options) {
   const router = useRouter();
   const [phase, setPhase] = useState<BuildPhase>("idle");
   const [error, setError] = useState<AgentPanelError | null>(null);
@@ -32,10 +35,12 @@ export function useLiveBuild({ onBuildChange }: Options = {}) {
   const controllerRef = useRef<AbortController | null>(null);
   const attemptRef = useRef(0);
   const onBuildChangeRef = useRef(onBuildChange);
+  const mapsAreSavedRef = useRef(mapsAreSaved);
 
   useEffect(() => {
     onBuildChangeRef.current = onBuildChange;
-  }, [onBuildChange]);
+    mapsAreSavedRef.current = mapsAreSaved;
+  }, [onBuildChange, mapsAreSaved]);
 
   // Leaving the page stops the build.
   useEffect(() => () => controllerRef.current?.abort(), []);
@@ -72,9 +77,10 @@ export function useLiveBuild({ onBuildChange }: Options = {}) {
           if (event.type === "agent_finished") useMapStore.getState().expandAll();
 
           if (outcome.kind === "complete") {
-            if (USE_FAKE_STREAM) {
+            if (USE_FAKE_STREAM || !mapsAreSavedRef.current) {
               setPhase("done");
             } else {
+              usePlanDraftStore.getState().clear();
               router.push(`/map/${encodeURIComponent(outcome.projectId)}`);
             }
           } else if (outcome.kind === "error") {

@@ -1,11 +1,11 @@
 import { AgentNameSchema, type AgentName } from "@/lib/map-schema";
 
 /**
- * Whether to replay the fake stream instead of calling /api/generate.
- * Fake unless the variable is exactly "false", so the page works before the backend is ready.
+ * Whether to replay the fake stream in the browser instead of calling /api/generate.
+ * Real unless the variable is exactly "true", so users never get a sample map by accident.
  */
 export function shouldUseFakeStream(value: string | undefined): boolean {
-  return value?.trim().toLowerCase() !== "false";
+  return value?.trim().toLowerCase() === "true";
 }
 
 /** Reads `?fail=<agent>` from a query string, used to try the error state with the fake stream. */
