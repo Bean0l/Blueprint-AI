@@ -4,7 +4,8 @@ import { Panel, useReactFlow } from "@xyflow/react";
 import { ChevronsDownUp, ChevronsUpDown, Maximize, ZoomIn, ZoomOut, type LucideIcon } from "lucide-react";
 import { useMapStore } from "@/store/map-store";
 
-export const FIT_OPTIONS = { padding: 0.15, duration: 300 } as const;
+/** A plain number would mean pixels, so the padding is a percentage of the canvas. */
+export const FIT_OPTIONS = { padding: "7%", duration: 300 } as const;
 
 type ControlButtonProps = {
   label: string;
