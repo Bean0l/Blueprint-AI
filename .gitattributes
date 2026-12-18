@@ -1,0 +1,2 @@
+# Applied migrations are checked by checksum, so their line endings must never change
+migrations/*.sql text eol=lf
